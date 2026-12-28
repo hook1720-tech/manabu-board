@@ -32,6 +32,8 @@
     --done-soft: #ecf8f0;
     --rej: #9e2a3b;
     --rej-soft: #fbecee;
+    --talk: #2f5aa8;
+    --talk-soft: #eef4ff;
     --urgent: #e5484d;
     --urgent-soft: #fdecea;
     --normal: #5b665f;
@@ -68,19 +70,20 @@
   }
   .add-btn:active { transform: scale(0.97); }
 
-  .tabs { display: flex; gap: 6px; padding: 12px 14px 4px; }
+  /* 상단 4탭: 토의중 · 진행중 · 완료 · 부결 (360px에서도 한 줄) */
+  .tabs { display: flex; gap: 4px; padding: 12px 12px 4px; }
   .tab {
-    flex: 1; text-align: center;
-    padding: 10px 4px; border-radius: 12px;
-    font-size: 13.5px; font-weight: 700; letter-spacing: -0.2px;
+    flex: 1 1 0; min-width: 0; text-align: center;
+    padding: 10px 2px; border-radius: 12px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: -0.3px;
     background: #e9ece7; color: var(--muted);
-    border: none; cursor: pointer;
+    border: 1px solid transparent; cursor: pointer;
     white-space: nowrap; min-height: 44px;
   }
   .tab.active {
     background: var(--card); color: var(--accent);
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    border: 1px solid #d7dfd9;
+    border-color: #d7dfd9;
   }
 
   /* 리더십 명단 정적 텍스트 한 줄 (누르는 버튼 없음) */
@@ -144,6 +147,7 @@
   .sum-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
   .sum-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; flex: none; }
+  .badge.talk { background: var(--talk-soft); color: var(--talk); }
   .badge.prog { background: var(--prog-soft); color: var(--prog); }
   .badge.done { background: var(--done-soft); color: var(--done); }
   .badge.rej { background: var(--rej-soft); color: var(--rej); }
@@ -207,30 +211,31 @@
   }
   .op-send:disabled { opacity: 0.55; }
 
-  /* 펼침 6행: 진행중/완료/부결/삭제 4열 1줄 */
+  /* 펼침 6행: 토의중/진행중/완료/부결/삭제 5열 1줄 */
   .state-row {
     margin-top: 6px; padding-top: 7px;
     border-top: 1px solid #edf0eb;
-    display: grid; grid-template-columns: 1fr 1fr 1fr 0.85fr; gap: 5px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
   }
   .state-btn {
-    min-height: 34px; border-radius: 10px; padding: 0 4px;
+    min-height: 34px; min-width: 0; border-radius: 10px; padding: 0 2px;
     border: 1.5px solid var(--line); background: #fff;
-    font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer;
+    font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer;
     white-space: nowrap;
   }
   .state-btn:active { transform: scale(0.985); }
+  .state-btn.talk.on { background: var(--talk-soft); border-color: var(--talk); color: var(--talk); }
   .state-btn.prog.on { background: var(--prog-soft); border-color: #d97706; color: var(--prog); }
   .state-btn.done.on { background: var(--done); border-color: var(--done); color: #fff; }
   .state-btn.rej.on { background: var(--rej); border-color: var(--rej); color: #fff; }
   .del-btn {
-    min-height: 34px; padding: 0 4px; border-radius: 10px;
+    min-height: 34px; min-width: 0; padding: 0 2px; border-radius: 10px;
     border: 1.5px solid #efc9ce; background: #fff;
-    color: var(--rej); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    color: var(--rej); font-size: 12px; font-weight: 800; cursor: pointer;
     white-space: nowrap;
   }
   .del-btn:active { transform: scale(0.985); }
-  /* 홍욱님 전용 잠금: 진행중·완료·부결·삭제 4버튼 (isAdmin()이 아닐 때) */
+  /* 홍욱님 전용 잠금: 토의중·진행중·완료·부결·삭제 5버튼 (isAdmin()이 아닐 때) */
   .state-btn.locked, .del-btn.locked { opacity: 0.45; cursor: not-allowed; }
   .state-btn.locked:active, .del-btn.locked:active { transform: none; }
   .admin-note { margin-top: 3px; text-align: right; font-size: 10.5px; line-height: 1.2; color: #8c948f; }
@@ -444,6 +449,11 @@
     h1 { font-size: 18px; letter-spacing: -0.4px; }
     .sub { font-size: 11.5px; }
     .hdr-actions { width: 100%; justify-content: flex-end; }
+    /* 360px에서도 4탭·5버튼이 한 줄에 꺾임·겹침 없이 들어가게 */
+    .tabs { gap: 3px; padding: 12px 10px 4px; }
+    .tab { font-size: 11.5px; letter-spacing: -0.5px; padding: 10px 1px; }
+    .state-row { gap: 3px; }
+    .state-btn, .del-btn { font-size: 11.5px; padding: 0 1px; letter-spacing: -0.4px; }
   }
 </style>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj" crossorigin="anonymous"></script>
@@ -468,7 +478,8 @@
   </div>
 
   <div class="tabs">
-    <button class="tab active" id="tabProg" type="button">진행중</button>
+    <button class="tab" id="tabTalk" type="button">토의중</button>
+    <button class="tab" id="tabProg" type="button">진행중</button>
     <button class="tab" id="tabDone" type="button">완료</button>
     <button class="tab" id="tabRej" type="button">부결</button>
   </div>
@@ -492,7 +503,7 @@
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h2 id="modalTitle">새 안건 추가</h2>
-    <p class="hint">등록하면 바로 '진행중'으로 올라가요.</p>
+    <p class="hint">등록하면 바로 '토의중'으로 올라가요.</p>
 
     <label class="field-label" for="inTitle">안건 제목</label>
     <input class="field" id="inTitle" type="text" maxlength="200" placeholder="예: 만나부 미끄럼 방지 시트 붙이기" autocomplete="off" />
@@ -634,7 +645,8 @@
     today: '',
     who: '',
     kakaoId: '',
-    tab: '진행중',
+    tab: '',
+    tabPicked: false,
     busy: false,
     modalCat: '보통',
     ownerEditId: '',
@@ -835,17 +847,20 @@
   /* ─────────── 그리기 ─────────── */
 
   function renderTabs() {
-    var prog = 0, done = 0, rej = 0;
+    var talk = 0, prog = 0, done = 0, rej = 0;
     for (var i = 0; i < state.items.length; i++) {
       var st = state.items[i].status;
-      if (st === '완료') done++;
+      if (st === '토의중') talk++;
+      else if (st === '완료') done++;
       else if (st === '부결') rej++;
       else prog++;
     }
-    var tp = $('tabProg'), td = $('tabDone'), tr = $('tabRej');
+    var tt = $('tabTalk'), tp = $('tabProg'), td = $('tabDone'), tr = $('tabRej');
+    tt.textContent = '토의중 ' + talk + '건';
     tp.textContent = '진행중 ' + prog + '건';
     td.textContent = '완료 ' + done + '건';
     tr.textContent = '부결 ' + rej + '건';
+    tt.classList.toggle('active', state.tab === '토의중');
     tp.classList.toggle('active', state.tab === '진행중');
     td.classList.toggle('active', state.tab === '완료');
     tr.classList.toggle('active', state.tab === '부결');
@@ -940,13 +955,14 @@
     }
 
     if (!urgent.length && !normal.length) {
-      if (state.tab === '완료') setListMessage('완료된 안건이 없어요', '완료 처리한 안건이 여기에 모입니다.');
+      if (state.tab === '토의중') setListMessage('토의중인 안건이 없어요', '의견·표결 전 새 안건이 여기에 모입니다.');
+      else if (state.tab === '완료') setListMessage('완료된 안건이 없어요', '완료 처리한 안건이 여기에 모입니다.');
       else if (state.tab === '부결') setListMessage('부결된 안건이 없어요', '부결 처리한 안건이 여기에 모입니다.');
       else setListMessage('진행중인 안건이 없어요', '오른쪽 위 [+ 안건 추가]로 새 안건을 올려 보세요.');
       return;
     }
 
-    // 진행중·완료·부결 모두 긴급을 맨 위에, 보통을 그 아래 구역으로 보여준다.
+    // 토의중·진행중·완료·부결 모두 긴급을 맨 위에, 보통을 그 아래 구역으로 보여준다.
     var i2;
     if (urgent.length) {
       list.appendChild(groupHead(true, urgent.length));
@@ -1235,10 +1251,17 @@
     box.appendChild(inputRow);
     card.appendChild(box);
 
-    // 6행: 진행중 · 완료 · 부결 · 삭제 4열 1줄 — 홍욱님(카카오 로그인) 전용, 그 외에는 잠금
+    // 6행: 토의중 · 진행중 · 완료 · 부결 · 삭제 5열 1줄 — 홍욱님(카카오 로그인) 전용, 그 외에는 잠금
     var admin = isAdmin();
     var lockCls = admin ? '' : ' locked';
     var stateRow = el('div', 'state-row' + lockCls);
+    var talkBtn = el('button', 'state-btn talk' + (item.status === '토의중' ? ' on' : '') + lockCls, '토의중');
+    talkBtn.type = 'button';
+    talkBtn.setAttribute('aria-pressed', item.status === '토의중' ? 'true' : 'false');
+    talkBtn.addEventListener('click', function () {
+      if (!adminGate()) return;
+      if (item.status !== '토의중') doStatus(item.id, '토의중');
+    });
     var progBtn = el('button', 'state-btn prog' + (item.status === '진행중' ? ' on' : '') + lockCls, '진행중');
     progBtn.type = 'button';
     progBtn.setAttribute('aria-pressed', item.status === '진행중' ? 'true' : 'false');
@@ -1268,11 +1291,13 @@
       openDeleteModal(item);
     });
     if (!admin) {
+      talkBtn.setAttribute('aria-disabled', 'true');
       progBtn.setAttribute('aria-disabled', 'true');
       doneBtn.setAttribute('aria-disabled', 'true');
       rejBtn.setAttribute('aria-disabled', 'true');
       delBtn.setAttribute('aria-disabled', 'true');
     }
+    stateRow.appendChild(talkBtn);
     stateRow.appendChild(progBtn);
     stateRow.appendChild(doneBtn);
     stateRow.appendChild(rejBtn);
@@ -1301,6 +1326,16 @@
       if (Object.prototype.hasOwnProperty.call(state.expanded, k) && !keep[k]) delete state.expanded[k];
     }
     if (state.descEditId && !keep[state.descEditId]) { state.descEditId = ''; state.descDraft = ''; }
+    // 첫 진입 탭: 토의중 안건이 1건 이상이면 '토의중', 0건이면 '진행중' (빈 화면 방지).
+    // 한 번 정해진 뒤에는 사용자가 누른 탭 선택을 그대로 유지한다.
+    if (!state.tabPicked) {
+      var hasTalking = false;
+      for (var t = 0; t < state.items.length; t++) {
+        if (state.items[t].status === '토의중') { hasTalking = true; break; }
+      }
+      state.tab = hasTalking ? '토의중' : '진행중';
+      state.tabPicked = true;
+    }
     renderTabs();
     renderWhoLine();
     renderList();
@@ -1368,10 +1403,12 @@
     apiPost('setStatus', { id: id, status: status, who: state.who, kakaoId: state.kakaoId })
       .then(function () {
         state.busy = false;
-        state.tab = (status === '완료' || status === '부결') ? status : '진행중';
-        if (status === '완료') toast('완료로 옮겼어요.');
-        else if (status === '부결') toast('부결로 옮겼어요.');
-        else toast('진행중으로 되돌렸어요.');
+        state.tab = status;
+        state.tabPicked = true;
+        if (status === '토의중') toast('토의중으로 옮겼어요.');
+        else if (status === '진행중') toast('진행중으로 옮겼어요.');
+        else if (status === '완료') toast('완료로 옮겼어요.');
+        else toast('부결로 옮겼어요.');
         refresh(false);
       })
       .catch(failHandler);
@@ -1774,7 +1811,8 @@
         state.busy = false;
         if (data && data.id) state.expanded[data.id] = true;
         closeModal();
-        state.tab = '진행중';
+        state.tab = '토의중';
+        state.tabPicked = true;
         toast('새 안건을 등록했어요.');
         refresh(false);
       })
@@ -2030,18 +2068,27 @@
     renderWhoLine();
     setupQuickAdd();
 
+    $('tabTalk').addEventListener('click', function () {
+      state.tab = '토의중';
+      state.tabPicked = true;
+      renderTabs();
+      renderList();
+    });
     $('tabProg').addEventListener('click', function () {
       state.tab = '진행중';
+      state.tabPicked = true;
       renderTabs();
       renderList();
     });
     $('tabDone').addEventListener('click', function () {
       state.tab = '완료';
+      state.tabPicked = true;
       renderTabs();
       renderList();
     });
     $('tabRej').addEventListener('click', function () {
       state.tab = '부결';
+      state.tabPicked = true;
       renderTabs();
       renderList();
     });
