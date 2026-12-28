@@ -5,47 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>만나부 1년이면 성경일독! 챌린지</title>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;background:#f6f3ec;color:#222}
-  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
-  h1{font-size:26px;margin:10px 0 4px} .sub{color:#666;margin:0 0 14px}
-  .card{background:#fff;border:1px solid #e5ddcf;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-  .guide{line-height:1.65;word-break:keep-all}
-  button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
-  .kakao{background:#fee500;color:#191919;font-weight:700;width:100%;font-size:17px}
-  .check{background:#1d7a3a;color:#fff;font-weight:700;min-width:128px}
-  .check:disabled{background:#c9c9c9;color:#666;cursor:not-allowed}
-  .done{background:#e7f4ea;color:#1d7a3a;font-weight:700;min-width:128px}
-  .open{display:inline-block;background:#d9a400;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 13px}
-  .teams{display:flex;gap:6px;flex-wrap:wrap}.teams button{background:#eee7d8;padding:9px 11px}.teams button.on{background:#1d7a3a;color:#fff}
-  .member{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eee}
-  .member:last-child{border-bottom:0}.name{font-weight:800;font-size:18px;background:none;padding:0;text-align:left}
-  .meta{color:#666;font-size:13px;margin-top:3px;line-height:1.5}.bar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-top:7px;min-width:180px}
-  .bar i{display:block;height:100%;background:#1d7a3a}.actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}
-  .rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0eadc}.rank:last-child{border:0}
-  .badge{width:42px;height:42px;border-radius:50%;background:#f3d27a;display:grid;place-items:center;font-weight:900;position:relative;flex:0 0 auto}
-  .star{position:absolute;right:-11px;top:-13px;color:#e02424;font-size:30px;line-height:1;text-shadow:0 1px 2px #fff}
-  select{font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc;width:100%;margin:8px 0}
-  .primary{background:#1d7a3a;color:#fff;font-weight:700;width:100%}
-  dialog{border:0;border-radius:18px;max-width:680px;width:calc(100% - 24px);max-height:86vh}
-  .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
-  .book{background:#faf7ef;border:1px solid #eee2c8;border-radius:12px;padding:10px}.book.current{background:#fff3cd;border-color:#d9a400}
-  .small{font-size:12px;color:#777}.error{color:#b00020;font-weight:700}
+  :root{color-scheme:light dark;--bg:#eef4ef;--surface:#fff;--text:#1c2420;--dim:#5c6b61;--border:#d8e2da;--accent:#1e5c3f;--on-accent:#fff;--accent-soft:#e2efe5;--amber:#b96f0e;--on-amber:#fff;--amber-soft:#fdf0dc}
+  @media (prefers-color-scheme:dark){:root{--bg:#101613;--surface:#1b211d;--text:#eef3ef;--dim:#a3b3a8;--border:#2c362f;--accent:#3d9e6e;--on-accent:#07130c;--accent-soft:#1e3327;--amber:#e8a84b;--on-amber:#2a1a05;--amber-soft:#382a16}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',system-ui,-apple-system,'Malgun Gothic',sans-serif}
+  .wrap{max-width:672px;margin:0 auto;padding:0 12px 96px}
+  h1{margin:16px 0 0;text-align:center;font-size:24px;font-weight:900;line-height:1.25;letter-spacing:-.02em;color:var(--accent)}
+  .card{background:var(--surface);border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .card h2{margin:0;font-size:17px;font-weight:900}
+  .today-line{margin-top:4px;font-size:16px}
+  .today-line b{font-size:18px;font-weight:900;color:var(--accent)}
+  .dim{color:var(--dim)} .amber-bold{color:var(--amber);font-weight:700}
+  .bar{height:10px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .guide{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:var(--dim);word-break:keep-all;text-wrap:pretty}
+  .guide p{margin:0}
+  .guide2{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+  button{font:inherit;border:0;cursor:pointer;min-height:32px}
+  .kakao{background:#fee500;color:#191919;font-weight:700;width:100%;min-height:48px;border-radius:12px;font-size:16px}
+  .primary{background:var(--accent);color:var(--on-accent);font-weight:700;width:100%;min-height:48px;border-radius:12px}
+  .logout{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:99px;padding:6px 14px}
+  select{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:100%;margin:8px 0}
+  .error{color:#c62828;font-weight:700}
+  .rank-desc{font-size:14px;color:var(--dim);line-height:1.55;word-break:keep-all;margin-top:4px}
+  .rank-empty{margin-top:12px;background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--accent)}
+  .rank{padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .rank:last-child{border-bottom:0}
+  .rank-top{display:flex;align-items:center;gap:8px}
+  .badge{border-radius:99px;padding:2px 8px;font-size:12px;font-weight:900;background:var(--accent-soft);color:var(--accent);position:relative;flex:0 0 auto}
+  .badge.first{background:var(--amber);color:#fff;margin-left:12px;margin-top:8px;padding-left:12px;box-shadow:0 1px 4px rgba(185,111,14,.45)}
+  .star{position:absolute;left:-16px;top:-20px;color:#ff1f2d;font-size:34px;line-height:1;transform:rotate(-12deg);text-shadow:0 0 6px rgba(255,31,45,.7),0 1px 2px #fff;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-12deg) scale(1.15)}}
+  .rank-name{font-weight:700}
+  .rank-detail{margin-left:auto;color:var(--dim);text-align:right;font-size:13px}
+  .rank .bar{margin-top:6px}
+  .rank .bar i{min-width:0}
+  .rank .bar i.amber{background:var(--amber)}
+  .teams{display:flex;gap:4px;flex-wrap:nowrap;margin-top:12px}
+  .teams button{flex:1;min-height:40px;border-radius:99px;padding:0 2px;font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;background:var(--surface);border:1px solid var(--border);color:var(--dim)}
+  @media(min-width:640px){.teams button{font-size:14px}}
+  .teams button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .list-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin-top:16px}
+  .list-head h2{margin:0;font-size:15px;font-weight:900}
+  .list-head .count{font-weight:700;color:var(--dim)}
+  .list-head .today-count{font-size:14px;color:var(--dim)}
+  .members{margin-top:6px;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .member{display:flex;flex-direction:column;gap:6px;padding:6px 14px}
+  .member+.member{border-top:1px solid var(--border)}
+  .member-top{display:flex;gap:12px;align-items:center}
+  .member-left{flex:1;min-width:0}
+  .name-row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .name{font-size:16px;font-weight:700;background:none;padding:0;color:var(--text);text-decoration:underline dotted var(--dim);text-underline-offset:4px}
+  .open{display:inline-flex;align-items:center;gap:4px;background:var(--amber);color:var(--on-amber);text-decoration:none;border-radius:99px;min-height:36px;padding:6px 12px;font-size:12px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+  .open:active{transform:translateY(2px);box-shadow:none;filter:brightness(.95)}
+  .status{margin-top:2px;font-size:11px;line-height:1.3;letter-spacing:-.02em;color:var(--dim)}
+  .actions{width:116px;flex:0 0 116px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+  .check{height:44px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:900}
+  .check:disabled{background:var(--accent-soft);color:var(--dim);opacity:.6;cursor:not-allowed}
+  .done{display:grid;place-items:center;height:36px;border-radius:12px;background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent);font-size:14px;font-weight:900}
+  .cancel{height:32px;background:none;font-size:12px;font-weight:700;color:var(--dim);text-decoration:underline}
+  .progress-row{display:flex;gap:8px;align-items:center}
+  .progress-text{font-size:11px;color:var(--dim);white-space:nowrap}
+  .progress-text b{font-weight:900;color:var(--accent)}
+  .progress-row .bar{flex:1;height:12px;box-shadow:inset 0 0 0 1px var(--border)}
+  .stats-head{width:100%;background:none;color:var(--text);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0}
+  .stats-title{font-size:15px;font-weight:900;display:block}
+  .stats-sub{margin-top:2px;font-size:14px;color:var(--dim);display:block}
+  .stats-sub b{color:var(--text)}
+  .pill{background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:900;padding:6px 12px;border-radius:99px}
+  .stats-body{display:none}
+  .stats-body.open{display:block}
+  .stats-body h3{font-size:15px;font-weight:900;margin:16px 0 0}
+  .stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .stat-note{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.6}
+  dialog{border:0;padding:0;background:transparent;max-width:672px;width:100%}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  .sheet{background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:16px;max-height:88vh;overflow:auto}
+  @media(min-width:640px){.sheet{border-radius:24px}}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sheet-head h2{margin:0;font-size:18px;font-weight:900}
+  .sheet-sub{font-size:14px;color:var(--dim);margin-top:2px}
+  .sheet-sub b{color:var(--accent);font-weight:900}
+  .close{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:16px;flex:0 0 auto}
+  .book-sec{margin-top:16px}
+  .book-sec-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:4px}
+  .book-sec-head b{font-size:15px;font-weight:900}
+  .book-sec-head span{font-size:14px;font-weight:900;color:var(--accent)}
+  .books{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .book{border-radius:12px;padding:6px 8px;border:1px solid var(--border)}
+  .book.done-book{background:var(--accent-soft);border-color:transparent}
+  .book.current{background:var(--amber-soft);border-color:transparent}
+  .book-top{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+  .book-name{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .book.done-book .book-name{font-weight:700;color:var(--accent)}
+  .book.current .book-name{font-weight:900;color:var(--amber)}
+  .book-pct{font-size:11px;font-weight:700;color:var(--dim)}
+  .book .bar{height:6px;margin-top:4px}
+  .book.current .bar i{background:var(--amber)}
+  .toast{position:fixed;left:0;right:0;bottom:12px;display:none;justify-content:center;padding:0 12px;z-index:10}
+  .toast.show{display:flex}
+  .toast-inner{width:100%;max-width:672px;display:flex;gap:8px}
+  .toast-msg{flex:1;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .toast-close{width:48px;height:48px;background:var(--surface);color:var(--text);border-radius:12px;font-size:18px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>만나부 1년이면 성경일독! 챌린지</h1>
-  <p class="sub" id="todayLabel"></p>
 
-  <section class="card guide">
-    <div>주 7일 동안 매일 하루 5장씩 읽어요.</div>
-    <div>말씀을 매일매일 읽는 습관을 가지기 위해서에요.</div>
-    <div>하루에 5장씩만 읽을 수 있고 그 이상은 체크가 안 됩니다.</div>
-    <hr>
-    <div>'성경열기'를 누르면 각자 읽어야할 성경이 열려요.</div>
-    <div>본인 진도대로 읽으시면 돼요.</div>
-    <div>본인 이름을 누르시면 본인만의 성경66권 진도가 보여요.</div>
+  <section class="card" id="summaryCard">
+    <h2 id="todayLabel">불러오는 중이에요…</h2>
+    <div class="today-line" id="todayLine"></div>
+    <div class="bar" style="margin-top:8px"><i id="todayBar" style="width:0%"></i></div>
+    <div class="guide">
+      <p>주 7일 동안 매일 하루 5장씩 읽어요. 말씀을 매일매일 읽는 습관을 가지기 위해서에요.</p>
+      <p>하루에 5장씩만 읽을 수 있고 그 이상은 체크가 안 됩니다.</p>
+      <p>5장을 다 읽은 뒤 자기 이름 옆 '5장 정독완료' 버튼을 한 번 누르면 5장이 한 번에 체크돼요.</p>
+      <p>창세기부터 순서대로 읽어요. 2027년 1월 1일에 시작해 매일 읽으면 8월 26일에 일독을 마쳐요.</p>
+    </div>
+    <div class="guide guide2">
+      <p>못 읽은 날이 있어도 괜찮아요.</p>
+      <p>'성경열기'를 누르면 각자 읽어야할 성경이 열려요. 본인 진도대로 읽으시면 돼요.</p>
+      <p>'성경열기'를 누르면 성경이 열려요.</p>
+      <p>본인 이름을 누르시면 본인만의 성경66권 진도가 보여요.</p>
+    </div>
   </section>
 
   <section class="card" id="loginCard">
@@ -54,26 +140,46 @@
   </section>
 
   <section class="card">
-    <h2 style="margin:0 0 6px">RANKING <span style="font-size:15px">(만나부 성경통독)</span></h2>
-    <div class="small" id="rankDesc"></div>
+    <h2>RANKING <span style="font-size:15px">(만나부 성경통독)</span></h2>
+    <div class="rank-desc" id="rankDesc"></div>
     <div id="ranking"></div>
   </section>
 
+  <div class="teams" id="teams"></div>
+
+  <div class="list-head">
+    <h2 id="listTitle">이름순 명단 <span class="count" id="countLabel"></span></h2>
+    <span class="today-count" id="todayCount"></span>
+  </div>
+  <div class="members" id="members"></div>
+
   <section class="card">
-    <h2 style="margin:0 0 10px">이름순 명단 <span class="small" id="countLabel"></span></h2>
-    <div class="teams" id="teams"></div>
-    <div id="members"></div>
+    <button class="stats-head" onclick="toggleStats()">
+      <span><span class="stats-title">통계</span><span class="stats-sub" id="statsSub"></span></span>
+      <span class="pill" id="statsPill">펼치기 ▾</span>
+    </button>
+    <div class="stats-body" id="statsBody">
+      <h3>월별 통계</h3>
+      <div id="statsRows"></div>
+      <p class="stat-note">성경 66권은 모두 1,189장이에요. 2027년 1월 1일에 시작해 매일 5장씩 읽으면 8월 26일에 일독을 마쳐요. 하루 최대 5장까지만 체크되고, 장 수는 지금까지 누적해서 읽은 장 수예요.</p>
+    </div>
   </section>
 </div>
 
 <dialog id="bookDialog">
-  <h2 id="bookTitle"></h2>
-  <div class="books" id="books"></div>
-  <p><button class="primary" onclick="document.getElementById('bookDialog').close()">닫기</button></p>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div><h2 id="bookTitle"></h2><div class="sheet-sub" id="bookSub"></div></div>
+      <button class="close" onclick="document.getElementById('bookDialog').close()">✕</button>
+    </div>
+    <div class="bar" style="margin-top:8px"><i id="bookBar" style="width:0%"></i></div>
+    <div id="books"></div>
+  </div>
 </dialog>
 
+<div class="toast" id="toast"><div class="toast-inner"><div class="toast-msg" id="toastMsg"></div><button class="toast-close" onclick="hideToast()">✕</button></div></div>
+
 <script>
-// 배포 후 아래 두 값을 채웁니다.
 var KAKAO_JS_KEY = 'a2d1984ff6d9e6c6794f9b8c66883c49';
 var API_URL = 'https://script.google.com/macros/s/AKfycbyVuU3EIKvkPZ_fYgYHS2BrHbOM6gvdrFCZHTvkOjUL3S5gMEXkQV6krQyrpVCELdbK/exec';
 
@@ -123,75 +229,141 @@ function login(){
 }
 function logout(){ localStorage.removeItem('mannabuBibleToken'); token=''; load(); }
 function showError(e){ document.getElementById('error').textContent = e.message || e; }
+function showToast(msg){
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  setTimeout(hideToast, 4000);
+}
+function hideToast(){ document.getElementById('toast').classList.remove('show'); }
+function toggleStats(){
+  var body=document.getElementById('statsBody');
+  var open=body.classList.toggle('open');
+  document.getElementById('statsPill').textContent = open ? '접기 ▴' : '펼치기 ▾';
+}
 async function bindName(){
   try{
     var name=document.getElementById('bindSelect').value;
     state=await api({action:'bind',token:token,name:name}); render();
+    showToast(name+'님으로 연결됐어요.');
   }catch(e){showError(e)}
 }
 async function toggleCheck(done){
   try{
     state=await api({action:done?'uncheck':'check',token:token}); render();
+    showToast(done ? '오늘 체크를 취소했어요.' : '오늘 5장 정독완료로 체크했어요.');
   }catch(e){showError(e)}
 }
 function renderLogin(){
   var el=document.getElementById('loginArea');
   if (!state.me){
-    el.innerHTML='<p>본인 것만 체크할 수 있게 카카오로 로그인해주세요.</p><button class="kakao" onclick="login()">카카오로 로그인</button>';
+    el.innerHTML='<p style="margin:0 0 10px">본인 것만 체크할 수 있게 카카오로 로그인해주세요.</p><button class="kakao" onclick="login()">카카오로 로그인</button>';
     return;
   }
   if (!state.me.name){
     var names=[...new Set(state.members.map(function(m){return m.name}))];
-    el.innerHTML='<p><b>'+esc(state.me.nickname)+'</b>님, 처음 한 번만 본인 이름을 골라주세요.</p>'+
+    el.innerHTML='<p style="margin:0"><b>'+esc(state.me.nickname)+'</b>님, 처음 한 번만 본인 이름을 골라주세요.</p>'+
       '<select id="bindSelect">'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select>'+
       '<button class="primary" onclick="bindName()">내 이름으로 연결</button>';
     return;
   }
-  el.innerHTML='<p><b>'+esc(state.me.name)+'</b>님으로 로그인됐어요. 본인 것만 체크할 수 있어요.</p><button onclick="logout()">로그아웃</button>';
+  el.innerHTML='<p style="margin:0 0 10px"><b>'+esc(state.me.name)+'</b>님으로 로그인됐어요. 본인 것만 체크할 수 있어요.</p><button class="logout" onclick="logout()">로그아웃</button>';
 }
 function render(){
-  document.getElementById('todayLabel').textContent = state.today;
+  var d=new Date(state.today+'T00:00:00');
+  var days=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  document.getElementById('todayLabel').textContent = (d.getMonth()+1)+'월 '+d.getDate()+'일 '+days[d.getDay()];
   renderLogin();
   var unique=[]; var seen={};
   state.members.forEach(function(m){ if(!seen[m.name]){seen[m.name]=1;unique.push(m);} });
+  var doneCount=unique.filter(function(m){return m.todayDone}).length;
+  var goal=unique.length*5;
+  document.getElementById('todayLine').innerHTML =
+    '오늘 5장 정독완료 <b>'+doneCount+'</b> <span class="dim">/ '+unique.length+'명 · 오늘 총 '+(doneCount*5)+'/'+goal+'장</span>'+
+    (doneCount===unique.length && unique.length ? ' <span class="amber-bold">전원 완료! 수고 많으셨어요</span>' : '');
+  document.getElementById('todayBar').style.width = (unique.length ? doneCount/unique.length*100 : 0)+'%';
+  document.getElementById('todayCount').textContent = '오늘 5장 정독완료 '+doneCount+'/'+unique.length+'명';
+
   var ranked=unique.slice().sort(function(a,b){return b.monthChapters-a.monthChapters || b.successPct-a.successPct || a.name.localeCompare(b.name,'ko')});
   var ranks=[]; ranked.forEach(function(m,i){ ranks.push(i>0 && m.monthChapters===ranked[i-1].monthChapters ? ranks[i-1] : i+1); });
   document.getElementById('rankDesc').innerHTML =
     esc(state.monthLabel)+' · 이번 달 읽은 장 수 기준 · 5위까지만 보여줘요<br>막대와 %는 성공률(주 7일 기준, 읽어야 할 날 '+state.elapsedDays+'일 중 성공한 날)이에요';
-  document.getElementById('ranking').innerHTML = ranked.filter(function(m,i){return ranks[i]<=5}).map(function(m,i){
-    return '<div class="rank"><div class="badge">'+ranks[i]+'위'+(ranks[i]===1?'<span class="star">★</span>':'')+'</div>'+
-      '<div style="flex:1"><b>'+esc(m.name)+'</b> <span class="small">'+esc(m.team)+'</span><div class="bar"><i style="width:'+m.successPct+'%"></i></div></div>'+
-      '<div><b>'+m.monthChapters+'장</b><div class="small">성공률 '+m.successPct+'%</div></div></div>';
-  }).join('');
+  var top=ranked.filter(function(m,i){return ranks[i]<=5});
+  var anyMonth=unique.some(function(m){return m.monthChapters>0});
+  document.getElementById('ranking').innerHTML = !anyMonth
+    ? '<div class="rank-empty">이번 달 아직 체크한 분이 없어요. 첫 체크를 하면 순위가 나타나요.</div>'
+    : top.map(function(m){
+        var i=ranked.indexOf(m);
+        return '<div class="rank"><div class="rank-top"><span class="badge'+(ranks[i]===1?' first':'')+'">'+(ranks[i]===1?'<span class="star">★</span>':'')+ranks[i]+'위</span>'+
+          '<span class="rank-name">'+esc(m.name)+'</span>'+
+          '<span class="rank-detail">이번 달 '+m.monthChapters+'장 · 전체 '+m.chaptersRead+'장 · 성공률 '+m.successPct+'% ('+m.successDays+'/'+state.elapsedDays+'일)</span></div>'+
+          '<div class="bar"><i class="'+(ranks[i]===1?'amber':'')+'" style="width:'+m.successPct+'%;'+(m.successPct>0?'min-width:6px':'')+'"></i></div></div>';
+      }).join('');
+
   var teams=['전체','리더십','배식팀','세척팀','조리팀','청년팀','미배정'];
   document.getElementById('teams').innerHTML=teams.map(function(t){
     return '<button class="'+(teamFilter===t?'on':'')+'" onclick="teamFilter=\''+t+'\';render()">'+t+'</button>';
   }).join('');
   var list=state.members.filter(function(m){return teamFilter==='전체' ? !m.mirrored : m.team===teamFilter});
-  document.getElementById('countLabel').textContent='(총 '+list.length+'명)';
+  document.getElementById('listTitle').innerHTML =
+    (teamFilter==='전체' ? '이름순 명단' : esc(teamFilter)+' · 이름순')+' <span class="count">(총 '+list.length+'명)</span>';
   document.getElementById('members').innerHTML=list.map(function(m){
     var r=rangeFor(m.chaptersRead);
     var pct=(m.chaptersRead/1189*100).toFixed(1);
     var mine=state.me && state.me.name===m.name && !m.mirrored;
-    var btn=m.todayDone
-      ? '<button class="done" '+(mine?'onclick="toggleCheck(true)"':'disabled')+'>오늘 완료</button>'
-      : '<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>5장 정독완료</button>';
-    return '<div class="member"><div style="flex:1"><button class="name" onclick="showBooks(\''+esc(m.name)+'\','+m.chaptersRead+')">'+esc(m.name)+'</button> <span class="small">'+esc(m.team)+'</span>'+
-      '<div class="meta">'+(m.todayDone?'오늘 완료 · ':'')+'성공률 '+m.successPct+'% ('+m.successDays+'/'+state.elapsedDays+'일)</div>'+
-      '<div class="meta">'+m.chaptersRead.toLocaleString()+'/1,189장 통독진행률 '+pct+'%</div><div class="bar"><i style="width:'+Math.max(pct,0.4)+'%"></i></div></div>'+
-      '<div class="actions"><a class="open" target="_blank" rel="noopener" href="'+r.url+'">성경열기 '+esc(r.label)+'</a>'+btn+'</div></div>';
+    var action;
+    if (m.todayDone){
+      action='<span class="done">5장 정독완료 ✓</span>'+(mine?'<button class="cancel" onclick="toggleCheck(true)">잘못 눌렀으면 취소</button>':'');
+    } else {
+      action='<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>5장 정독완료</button>';
+    }
+    return '<div class="member"><div class="member-top"><div class="member-left">'+
+      '<div class="name-row"><button class="name" onclick="showBooks(\''+esc(m.name)+'\','+m.chaptersRead+')">'+esc(m.name)+'</button>'+
+      '<a class="open" target="_blank" rel="noopener" href="'+r.url+'">성경열기 <b>'+esc(r.label)+'</b> <span style="font-size:14px">›</span></a></div>'+
+      '<div class="status">'+(m.todayDone?'오늘 완료':'오늘 아직')+' · 성공률 '+m.successPct+'% ('+m.successDays+'/'+state.elapsedDays+'일)'+(m.mirrored?' · 체크는 리더십팀에서':'')+'</div></div>'+
+      '<div class="actions">'+action+'</div></div>'+
+      '<div class="progress-row"><span class="progress-text">'+m.chaptersRead.toLocaleString()+'/1,189장 통독진행률 <b>'+pct+'%</b></span>'+
+      '<div class="bar"><i style="width:'+pct+'%;'+(m.chaptersRead>0?'min-width:18px':'')+'"></i></div></div></div>';
   }).join('');
+
+  var monthTotal=unique.reduce(function(s,m){return s+m.monthChapters},0);
+  var participants=unique.filter(function(m){return m.monthChapters>0}).length;
+  var partPct=unique.length ? Math.round(participants/unique.length*1000)/10 : 0;
+  document.getElementById('statsSub').innerHTML =
+    '<b>'+esc(state.monthLabel)+'</b> · 총 '+monthTotal+'장 체크 · 참여율 '+partPct+'%';
+  document.getElementById('statsRows').innerHTML =
+    '<div class="stat-row"><b>'+esc(state.monthLabel)+'</b><span class="dim">총 '+monthTotal+'장 · '+participants+'명 참여</span></div>';
 }
 function showBooks(name, read){
-  document.getElementById('bookTitle').textContent=name+'님 성경 66권 진도';
-  var acc=0;
-  document.getElementById('books').innerHTML=BOOKS.map(function(b){
+  document.getElementById('bookTitle').textContent=name+' · 성경 66권 진도';
+  var pct=(read/1189*100).toFixed(1);
+  var acc=0, doneBooks=0, current=null;
+  var rows=BOOKS.map(function(b){
     var done=Math.max(0,Math.min(b[1],read-acc)); acc+=b[1];
-    var pct=Math.round(done/b[1]*100);
-    return '<div class="book '+(done>0&&done<b[1]?'current':'')+'"><b>'+b[0]+'</b><div class="small">'+done+'/'+b[1]+'장 · '+pct+'%</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
-  }).join('');
+    if (done===b[1]) doneBooks++;
+    if (!current && done<b[1]) current=b[0];
+    return {name:b[0], total:b[1], done:done, pct:Math.round(done/b[1]*100)};
+  });
+  document.getElementById('bookSub').innerHTML =
+    (read>=1189 ? '성경 일독 완료' : read===0 ? '아직 시작 전' : '완료 '+doneBooks+'권 · 읽는 중 '+esc(current))+
+    ' · 통독진행률 <b>'+pct+'%</b> ('+read.toLocaleString()+'/1,189장)';
+  document.getElementById('bookBar').style.width=pct+'%';
+  function section(title, list){
+    var total=list.reduce(function(s,b){return s+b.total},0);
+    var done=list.reduce(function(s,b){return s+b.done},0);
+    var p=total?Math.round(done/total*1000)/10:0;
+    return '<div class="book-sec"><div class="book-sec-head"><b>'+title+' '+list.length+'권</b><span>'+p+'%</span></div><div class="books">'+
+      list.map(function(b){
+        var cls=b.done===b.total?'done-book':(b.done>0?'current':'');
+        return '<div class="book '+cls+'"><div class="book-top"><span class="book-name">'+b.name+'</span><span class="book-pct">'+b.pct+'%</span></div>'+
+          '<div class="bar"><i style="width:'+b.pct+'%;'+(b.done>0?'min-width:4px':'')+'"></i></div></div>';
+      }).join('')+'</div></div>';
+  }
+  document.getElementById('books').innerHTML=section('구약',rows.slice(0,39))+section('신약',rows.slice(39));
   document.getElementById('bookDialog').showModal();
 }
+document.getElementById('bookDialog').addEventListener('click',function(e){
+  if (e.target===this) this.close();
+});
 async function load(){
   try{
     var params=new URLSearchParams(location.search);
