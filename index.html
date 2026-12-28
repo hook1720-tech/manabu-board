@@ -83,25 +83,24 @@
     border: 1px solid #d7dfd9;
   }
 
-  .who-bar {
-    display: flex; align-items: center; gap: 6px;
-    padding: 8px 14px 6px; overflow-x: auto;
-    transition: background-color .2s;
+  /* 리더십 명단 정적 텍스트 한 줄 (누르는 버튼 없음) */
+  .who-line {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 4px 10px; flex-wrap: wrap;
+    padding: 10px 16px 2px;
   }
-  .who-bar.attention { background: #fdf1dc; animation: whoShake .45s ease; }
-  @keyframes whoShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+  .who-names {
+    font-size: 12.5px; color: var(--muted); font-weight: 600;
+    letter-spacing: -0.2px; word-break: keep-all;
   }
-  .who-label { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; margin-right: 2px; }
-  .who-chip {
-    padding: 6px 11px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 600;
-    border: 1px solid var(--line); background: var(--card); color: var(--muted);
-    white-space: nowrap; cursor: pointer;
+  .who-names b { color: var(--ink); font-weight: 700; }
+  .who-me {
+    margin-left: auto; border: 0; background: transparent; padding: 2px 0;
+    font-size: 11.5px; font-weight: 600; color: #8f9892;
+    cursor: pointer; white-space: nowrap; text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .who-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .who-me.unset { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 2px; }
 
   .list { padding: 6px 14px 8px; display: flex; flex-direction: column; gap: 12px; }
   .list-msg { padding: 44px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
@@ -287,16 +286,26 @@
   .cat-pick-btn.urgent.on { background: var(--urgent); border-color: var(--urgent); color: #fff; }
   .cat-pick-btn.normal.on { background: var(--accent-soft); border-color: #b9d0c6; color: var(--accent); }
 
-  /* 모달 안 등록자 선택 */
-  .creator-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .creator-pick-btn {
-    min-height: 40px; padding: 0 13px; border-radius: 999px;
+  /* 안건 추가 모달: 자동 인식 등록자 읽기 전용 한 줄 */
+  .creator-auto {
+    margin-top: 10px; display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 5px 10px; border-radius: 8px;
+    background: #f4f5f3; border: 1px solid #e4e7e2;
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .creator-auto b { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+
+  /* 이름 선택 모달 (처음 한 번만 / 접속 이름 변경) */
+  .name-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .name-pick-btn {
+    min-height: 50px; border-radius: 12px;
     border: 1.5px solid var(--line); background: #fff;
-    color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    color: var(--ink); font-size: 15px; font-weight: 800; cursor: pointer;
     white-space: nowrap;
   }
-  .creator-pick-btn:active { transform: scale(0.985); }
-  .creator-pick-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .name-pick-btn:active { transform: scale(0.985); }
+  .name-pick-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .name-close { width: 100%; margin-top: 12px; }
 
   /* 토스트 */
   .toast {
@@ -332,8 +341,9 @@
     <button class="tab" id="tabRej" type="button">부결</button>
   </div>
 
-  <div class="who-bar" id="whoBar">
-    <span class="who-label">내 이름</span>
+  <div class="who-line" id="whoLine">
+    <span class="who-names" id="whoNames">리더십: <b>홍욱 · 임현주 · 조인수 · 홍길자</b></span>
+    <button class="who-me" id="whoMe" type="button" title="접속 이름 변경">접속: 미선택</button>
   </div>
 
   <div class="list" id="list">
@@ -352,8 +362,7 @@
     <label class="field-label" for="inTitle">안건 제목</label>
     <input class="field" id="inTitle" type="text" maxlength="200" placeholder="예: 만나부 미끄럼 방지 시트 붙이기" autocomplete="off" />
 
-    <span class="field-label">등록자</span>
-    <div class="creator-pick" id="modalCreator" role="group" aria-label="등록자 선택"></div>
+    <div class="creator-auto"><span>등록자</span><b id="autoCreatorName">-</b></div>
 
     <label class="field-label" for="inOwner">담당자</label>
     <input class="field" id="inOwner" type="text" maxlength="60" placeholder="비워두면 미정 · 예: 홍욱 · 조인수" autocomplete="off" />
@@ -369,6 +378,16 @@
       <button class="m-btn" id="modalCancel" type="button">취소</button>
       <button class="m-btn primary" id="modalSubmit" type="button">등록</button>
     </div>
+  </div>
+</div>
+
+<!-- 이름 선택 모달 (처음 한 번만 / 접속 이름 변경) -->
+<div class="modal-back" id="nameModalBack" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+  <div class="modal">
+    <h2 id="nameModalTitle">처음 한 번만 본인 이름을 선택해 주세요</h2>
+    <p class="hint" id="nameModalHint">한 번만 고르면 이 기기에 저장되어, 다음부터는 이름 없이 바로 기록돼요.</p>
+    <div class="name-pick" id="namePick" role="group" aria-label="본인 이름 선택"></div>
+    <button class="m-btn name-close" id="nameCancel" type="button">닫기</button>
   </div>
 </div>
 
@@ -408,6 +427,7 @@
   'use strict';
 
   var STORAGE_KEY = 'manabu_leader_board_who_v1';
+  var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자'];
 
   /* Google Apps Script JSON API 주소 (배포된 웹앱 /exec, 기존 배포 그대로) */
   var API_URL = 'https://script.google.com/macros/s/AKfycbxr-WyvA5eCsGcf95Uf-NL2s7cHJAdvrsXeCUtCNzL26eQZqy9SBclG5tWnw9LBiI_p/exec';
@@ -420,9 +440,9 @@
     tab: '진행중',
     busy: false,
     modalCat: '보통',
-    modalCreator: '',
     ownerEditId: '',
-    delId: ''
+    delId: '',
+    nameAfter: null
   };
 
   var toastTimer = null;
@@ -455,6 +475,28 @@
 
   function loadWho() {
     try { return window.localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  /** 개인 전용 링크의 ?me=이름 값 읽기 (URLSearchParams 우선, 구형 브라우저는 정규식) */
+  function readMeParam() {
+    var raw = '';
+    try {
+      raw = new URLSearchParams(window.location.search || '').get('me') || '';
+    } catch (e) {
+      var m = /[?&]me=([^&]*)/.exec(window.location.search || '');
+      if (m) {
+        try { raw = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e2) { raw = ''; }
+      }
+    }
+    return trimStr(raw);
+  }
+
+  function leaderNames() {
+    return (state.names && state.names.length) ? state.names : LEADERS_FALLBACK;
+  }
+
+  function isLeaderName(name) {
+    return !!name && leaderNames().indexOf(name) >= 0;
   }
 
   function hasServer() {
@@ -540,23 +582,19 @@
     tr.classList.toggle('active', state.tab === '부결');
   }
 
-  function renderWho() {
-    var bar = $('whoBar');
-    while (bar.firstChild) bar.removeChild(bar.firstChild);
-    bar.appendChild(el('span', 'who-label', '내 이름'));
-    for (var i = 0; i < state.names.length; i++) {
-      (function (name) {
-        var chip = el('button', 'who-chip' + (state.who === name ? ' active' : ''), name);
-        chip.type = 'button';
-        chip.addEventListener('click', function () {
-          state.who = (state.who === name) ? '' : name;
-          saveWho(state.who);
-          bar.classList.remove('attention');
-          renderWho();
-          renderList();
-        });
-        bar.appendChild(chip);
-      })(state.names[i]);
+  /** 상단 리더십 명단은 정적 텍스트 한 줄. 접속 이름만 작게 보여 준다(누르면 변경). */
+  function renderWhoLine() {
+    var namesEl = $('whoNames');
+    if (namesEl) {
+      while (namesEl.firstChild) namesEl.removeChild(namesEl.firstChild);
+      namesEl.appendChild(document.createTextNode('리더십: '));
+      namesEl.appendChild(el('b', null, leaderNames().join(' · ')));
+    }
+    var meBtn = $('whoMe');
+    if (meBtn) {
+      meBtn.textContent = '접속: ' + (state.who || '미선택');
+      meBtn.classList.toggle('unset', !state.who);
+      meBtn.setAttribute('aria-label', state.who ? ('접속 이름 변경 (현재 ' + state.who + ')') : '본인 이름 선택');
     }
   }
 
@@ -806,8 +844,13 @@
     state.items = (data && data.items) || [];
     state.names = (data && data.names) || [];
     state.today = (data && data.today) || '';
+    // 허용 명단에 없는 이름(잘못된 ?me= 등)이면 비운다.
+    if (state.who && state.names.length && state.names.indexOf(state.who) < 0) {
+      state.who = '';
+      saveWho('');
+    }
     renderTabs();
-    renderWho();
+    renderWhoLine();
     renderList();
   }
 
@@ -827,20 +870,13 @@
     toast((err && err.message) ? err.message : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
   }
 
-  function requireWho() {
-    if (state.who) return true;
-    toast("먼저 위에서 '내 이름'을 눌러 주세요.");
-    var bar = $('whoBar');
-    bar.classList.remove('attention');
-    void bar.offsetWidth; // 애니메이션 재시작
-    bar.classList.add('attention');
-    setTimeout(function () { bar.classList.remove('attention'); }, 1500);
-    return false;
-  }
-
   function doVote(id, choice) {
     if (state.busy) return;
-    if (!requireWho()) return;
+    ensureWho(function () { doVoteNow(id, choice); });
+  }
+
+  function doVoteNow(id, choice) {
+    if (state.busy) return;
     state.busy = true;
     apiPost('voteItem', { id: id, name: state.who, choice: choice })
       .then(function () {
@@ -852,7 +888,11 @@
 
   function doOpinion(id, text, input, sendBtn) {
     if (state.busy) return;
-    if (!requireWho()) return;
+    ensureWho(function () { doOpinionNow(id, text, input, sendBtn); });
+  }
+
+  function doOpinionNow(id, text, input, sendBtn) {
+    if (state.busy) return;
     state.busy = true;
     if (sendBtn) sendBtn.disabled = true;
     apiPost('addOpinion', { id: id, name: state.who, text: text })
@@ -897,26 +937,62 @@
       .catch(failHandler);
   }
 
-  /* ─────────── 안건 추가 모달 ─────────── */
+  /* ─────────── 이름 선택 모달 (처음 한 번만 / 접속 이름 변경) ─────────── */
 
-  function renderModalCreator() {
-    var box = $('modalCreator');
-    if (!box) return;
+  function renderNamePick() {
+    var box = $('namePick');
     while (box.firstChild) box.removeChild(box.firstChild);
-    for (var i = 0; i < state.names.length; i++) {
+    var names = leaderNames();
+    for (var i = 0; i < names.length; i++) {
       (function (name) {
-        var on = state.modalCreator === name;
-        var chip = el('button', 'creator-pick-btn' + (on ? ' on' : ''), name);
-        chip.type = 'button';
-        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-        chip.addEventListener('click', function () {
-          state.modalCreator = (state.modalCreator === name) ? '' : name;
-          renderModalCreator();
-        });
-        box.appendChild(chip);
-      })(state.names[i]);
+        var on = state.who === name;
+        var btn = el('button', 'name-pick-btn' + (on ? ' on' : ''), name);
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.addEventListener('click', function () { chooseName(name); });
+        box.appendChild(btn);
+      })(names[i]);
     }
   }
+
+  function openNameModal(after) {
+    state.nameAfter = (typeof after === 'function') ? after : null;
+    $('nameModalTitle').textContent = state.who ? '접속 이름 변경' : '처음 한 번만 본인 이름을 선택해 주세요';
+    $('nameModalHint').textContent = state.who
+      ? ("지금은 '" + state.who + "'으로 접속돼 있어요. 바꿀 이름을 눌러 주세요.")
+      : '한 번만 고르면 이 기기에 저장되어, 다음부터는 이름 없이 바로 기록돼요.';
+    renderNamePick();
+    $('nameModalBack').classList.add('show');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeNameModal() {
+    $('nameModalBack').classList.remove('show');
+    state.nameAfter = null;
+    if (!$('modalBack').classList.contains('show') && !$('ownerModalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  function chooseName(name) {
+    if (!isLeaderName(name)) return;
+    var after = state.nameAfter;
+    state.who = name;
+    saveWho(name);
+    closeNameModal();
+    renderWhoLine();
+    renderList();
+    toast('접속 이름: ' + name);
+    if (after) setTimeout(after, 0);
+  }
+
+  /** 이름이 없으면 이름 선택 모달을 띄우고, 고른 뒤 이어서 실행한다. */
+  function ensureWho(after) {
+    if (state.who) { after(); return; }
+    openNameModal(after);
+  }
+
+  /* ─────────── 안건 추가 모달 ─────────── */
 
   function setModalCat(cat) {
     state.modalCat = (cat === '긴급') ? '긴급' : '보통';
@@ -927,13 +1003,17 @@
     }
   }
 
+  /** [+ 안건 추가] — 이름이 아직 없으면 먼저 이름 선택(최초 1회) → 이어서 추가 모달 */
   function openModal() {
+    ensureWho(openAddModal);
+  }
+
+  function openAddModal() {
     $('inTitle').value = '';
     $('inOwner').value = '';
     $('modalErr').textContent = '';
+    $('autoCreatorName').textContent = state.who || '-';
     setModalCat('보통');
-    state.modalCreator = state.who || '';
-    renderModalCreator();
     $('modalBack').classList.add('show');
     document.body.classList.add('modal-open');
     setTimeout(function () { $('inTitle').focus(); }, 60);
@@ -948,6 +1028,8 @@
 
   function submitModal() {
     if (state.busy) return;
+    // 이름이 비어 있으면(최초 사용자) 이름 선택을 거친 뒤 자동 저장을 이어 간다.
+    if (!state.who) { openNameModal(function () { submitModal(); }); return; }
     var title = trimStr($('inTitle').value);
     var owner = trimStr($('inOwner').value);
     if (!title) {
@@ -960,7 +1042,7 @@
     $('modalSubmit').disabled = true;
     $('modalCancel').disabled = true;
 
-    apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.modalCreator })
+    apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.who })
       .then(function () {
         state.busy = false;
         closeModal();
@@ -1062,7 +1144,18 @@
   /* ─────────── 시작 ─────────── */
 
   function init() {
-    state.who = loadWho();
+    // ① 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
+    // ② 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
+    // ③ 둘 다 없으면 → 투표·의견·안건 추가를 처음 누를 때 한 번만 이름을 묻는다
+    var meParam = readMeParam();
+    if (isLeaderName(meParam)) {
+      state.who = meParam;
+      saveWho(meParam);
+    } else {
+      var stored = loadWho();
+      state.who = isLeaderName(stored) ? stored : '';
+    }
+    renderWhoLine();
 
     $('tabProg').addEventListener('click', function () {
       state.tab = '진행중';
@@ -1080,6 +1173,11 @@
       renderList();
     });
     $('addBtn').addEventListener('click', openModal);
+    $('whoMe').addEventListener('click', function () { openNameModal(null); });
+    $('nameCancel').addEventListener('click', closeNameModal);
+    $('nameModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('nameModalBack')) closeNameModal();
+    });
     $('modalCancel').addEventListener('click', closeModal);
     $('modalSubmit').addEventListener('click', submitModal);
     $('modalBack').addEventListener('click', function (ev) {
@@ -1122,6 +1220,7 @@
         closeModal();
         closeOwnerModal();
         closeDeleteModal();
+        closeNameModal();
       }
     });
 
