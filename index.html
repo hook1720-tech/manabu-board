@@ -365,6 +365,56 @@
     font-size: 13px; font-weight: 800; cursor: pointer;
   }
 
+  .chrome-open-btn {
+    display: block; width: 100%; margin-top: 10px; min-height: 44px;
+    border: 0; border-radius: 11px; padding: 6px 10px;
+    background: var(--accent); color: #fff;
+    font-size: 13.5px; font-weight: 800; line-height: 1.35; cursor: pointer;
+  }
+  .chrome-open-btn[hidden] { display: none; }
+  .chrome-open-btn:active { transform: scale(0.99); }
+
+  /* ── 안건 설명 (제목 헤더 바로 아래 · 줄바꿈 그대로 표시/인라인 편집) ── */
+  .desc-box { margin-top: 8px; }
+  .desc-view {
+    background: #f6f8f6; border-radius: 8px; padding: 7px 9px;
+    font-size: 12.5px; color: #3d4843; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .desc-view.has-edit { display: flex; align-items: flex-start; gap: 6px; }
+  .desc-text { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
+  .desc-edit-btn {
+    flex: none; border: 0; background: transparent; color: #7c8881;
+    font-size: 10.5px; font-weight: 700; padding: 1px 2px; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 2px;
+    -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .desc-add-btn {
+    border: 1px dashed #cfd8d2; background: #fbfcfb; color: #8a948e;
+    font-size: 11.5px; font-weight: 600; border-radius: 8px;
+    padding: 3px 9px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    line-height: 1.5;
+  }
+  .desc-ta {
+    display: block; width: 100%; min-height: 72px; resize: vertical;
+    border: 1px solid #d5dbd3; border-radius: 9px; padding: 8px 9px;
+    font-size: 12.5px; line-height: 1.5; color: var(--ink); background: #fff;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .desc-ta:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(36,90,74,0.12); }
+  .desc-actions { display: flex; justify-content: flex-end; gap: 5px; margin-top: 5px; }
+  .desc-save, .desc-cancel {
+    min-height: 30px; border-radius: 8px; padding: 0 11px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .desc-save { border: 0; background: var(--accent); color: #fff; }
+  .desc-save:disabled { opacity: 0.55; }
+  .desc-cancel { border: 1.5px solid var(--line); background: #fff; color: var(--muted); }
+  .desc-err { margin-top: 4px; color: var(--oppose); font-size: 11.5px; font-weight: 600; }
+  .desc-err:empty { display: none; }
+  textarea.field { line-height: 1.5; resize: vertical; min-height: 78px; white-space: pre-wrap; }
+  .modal { max-height: 92vh; overflow-y: auto; }
+
   /* 360px 좁은 화면: 제목 줄 아래에 [버튼 2개]가 오른쪽 정렬로 내려가 깔끔하게 유지 */
   @media (max-width: 400px) {
     header { padding: 16px 14px 14px; }
@@ -424,6 +474,9 @@
 
     <label class="field-label" for="inTitle">안건 제목</label>
     <input class="field" id="inTitle" type="text" maxlength="200" placeholder="예: 만나부 미끄럼 방지 시트 붙이기" autocomplete="off" />
+
+    <label class="field-label" for="inDesc">안건 설명 (선택)</label>
+    <textarea class="field" id="inDesc" rows="3" maxlength="1000" placeholder="자세한 내용이나 참고 사항을 적어 주세요 (줄바꿈 가능)"></textarea>
 
     <div class="creator-auto"><span>등록자</span><b id="autoCreatorName">-</b></div>
 
@@ -525,6 +578,7 @@
     <h2 id="guideModalTitle">📲 폰 바로가기 추가</h2>
     <p class="hint" id="guideModalHint">아래 방법으로 추가하면 앱처럼 한 번에 열려요.</p>
     <ul class="guide-list" id="guideList"></ul>
+    <button class="chrome-open-btn" id="openChromeBtn" type="button" hidden>Chrome으로 열어서 바로가기 만들기</button>
     <button class="copy-url-btn" id="copyUrlBtn" type="button">주소 복사</button>
     <button class="m-btn name-close" id="guideClose" type="button">닫기</button>
   </div>
@@ -562,6 +616,8 @@
     kakaoPending: null,
     kakaoBusy: false,
     opDel: null,
+    descEditId: '',
+    descDraft: '',
     deferredPrompt: null
   };
 
@@ -579,6 +635,11 @@
 
   function trimStr(s) {
     return String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, '');
+  }
+
+  /** 안건 설명 정리: 줄바꿈(\r\n → \n)은 그대로 두고 앞뒤 공백만 제거한다. */
+  function cleanDesc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '');
   }
 
   function toast(message) {
@@ -921,6 +982,72 @@
     return head;
   }
 
+  /** 펼친 카드의 '안건 설명' 영역: 줄바꿈 그대로 표시 + 수정 / 비었으면 + 설명 추가 */
+  function buildDesc(item) {
+    var box = el('div', 'desc-box');
+    var descText = cleanDesc(item.desc || '');
+
+    if (state.descEditId === item.id) {
+      var editor = el('div', 'desc-editor');
+      var ta = el('textarea', 'desc-ta');
+      ta.rows = 3;
+      ta.maxLength = 1000;
+      ta.placeholder = '자세한 내용이나 참고 사항을 적어 주세요 (줄바꿈 가능)';
+      ta.setAttribute('aria-label', '안건 설명');
+      ta.value = (state.descDraft !== null && state.descDraft !== undefined) ? state.descDraft : descText;
+      ta.addEventListener('input', function () { state.descDraft = ta.value; });
+      var err = el('div', 'desc-err');
+      var actions = el('div', 'desc-actions');
+      var cancel = el('button', 'desc-cancel', '취소');
+      cancel.type = 'button';
+      var save = el('button', 'desc-save', '저장');
+      save.type = 'button';
+      cancel.addEventListener('click', function () {
+        state.descEditId = '';
+        state.descDraft = '';
+        renderList();
+      });
+      save.addEventListener('click', function () {
+        doSaveDesc(item.id, cleanDesc(ta.value), save, cancel, err);
+      });
+      actions.appendChild(cancel);
+      actions.appendChild(save);
+      editor.appendChild(ta);
+      editor.appendChild(err);
+      editor.appendChild(actions);
+      box.appendChild(editor);
+      setTimeout(function () {
+        try { ta.focus(); } catch (e) { /* focus 불가 환경은 그냥 넘어감 */ }
+      }, 30);
+      return box;
+    }
+
+    if (descText) {
+      var view = el('div', 'desc-view has-edit');
+      view.appendChild(el('span', 'desc-text', descText));
+      var editBtn = el('button', 'desc-edit-btn', '수정');
+      editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', '안건 설명 수정');
+      editBtn.addEventListener('click', function () { openDescEditor(item); });
+      view.appendChild(editBtn);
+      box.appendChild(view);
+    } else {
+      var addBtn = el('button', 'desc-add-btn', '+ 설명 추가');
+      addBtn.type = 'button';
+      addBtn.setAttribute('aria-label', '안건 설명 추가');
+      addBtn.addEventListener('click', function () { openDescEditor(item); });
+      box.appendChild(addBtn);
+    }
+    return box;
+  }
+
+  function openDescEditor(item) {
+    if (state.busy) return;
+    state.descEditId = item.id;
+    state.descDraft = cleanDesc(item.desc || '');
+    renderList();
+  }
+
   function buildCard(item) {
     var expanded = !!state.expanded[item.id];
     var isUrgent = item.category === '긴급';
@@ -928,6 +1055,9 @@
     card.setAttribute('data-id', item.id);
     card.appendChild(buildSummary(item, expanded));
     if (!expanded) return card;
+
+    // 제목 헤더 바로 아래: 안건 설명 (줄바꿈 그대로 표시 · 인라인 편집)
+    card.appendChild(buildDesc(item));
 
     card.appendChild(el('div', 'sum-divider'));
 
@@ -1070,6 +1200,7 @@
     for (var k in state.expanded) {
       if (Object.prototype.hasOwnProperty.call(state.expanded, k) && !keep[k]) delete state.expanded[k];
     }
+    if (state.descEditId && !keep[state.descEditId]) { state.descEditId = ''; state.descDraft = ''; }
     renderTabs();
     renderWhoLine();
     renderList();
@@ -1156,6 +1287,33 @@
         toast(category === '긴급' ? '🚨 긴급으로 옮겼어요.' : '보통으로 옮겼어요.');
       })
       .catch(failHandler);
+  }
+
+  function doSaveDesc(id, desc, saveBtn, cancelBtn, errEl) {
+    if (state.busy) return;
+    if (desc.length > 1000) {
+      if (errEl) errEl.textContent = '설명은 1000자 이내로 적어 주세요.';
+      return;
+    }
+    state.busy = true;
+    if (saveBtn) saveBtn.disabled = true;
+    if (cancelBtn) cancelBtn.disabled = true;
+    if (errEl) errEl.textContent = '';
+    apiPost('setDesc', { id: id, desc: desc })
+      .then(function (data) {
+        state.busy = false;
+        state.descEditId = '';
+        state.descDraft = '';
+        if (data && data.items) applyBoardData(data);
+        else refresh(false);
+        toast(desc ? '안건 설명을 저장했어요.' : '안건 설명을 비웠어요.');
+      })
+      .catch(function (err) {
+        state.busy = false;
+        if (saveBtn) saveBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+        if (errEl) errEl.textContent = (err && err.message) ? err.message : '저장하지 못했어요. 다시 시도해 주세요.';
+      });
   }
 
   /* ─────────── 이름 선택 모달 (처음 한 번만 / 접속 이름 변경) ─────────── */
@@ -1341,26 +1499,75 @@
     } catch (e) { return false; }
   }
 
+  /* 1탭으로 외부 Chrome을 열어 beforeinstallprompt(설치 창)를 받게 하는 링크 */
+  var CHROME_INTENT_URL = 'intent://hook1720-tech.github.io/manabu-board/#Intent;scheme=https;package=com.android.chrome;end';
+
+  function isAndroidUA(ua) {
+    return /Android/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua);
+  }
+
+  /** 카톡·인스타·웹뷰·커스텀 탭은 화면 아래 ≡ 메뉴가 없고 위쪽 ⋮만 있다. */
+  function isInAppBrowser(ua) {
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(ua)) return true;
+    if (/; wv\)/i.test(ua)) return true;
+    if (/Version\/[\d.]+.*Chrome/i.test(ua) && !/SamsungBrowser/i.test(ua)) return true;
+    return false;
+  }
+
   function openGuideModal() {
     var ua = navigator.userAgent || '';
+    var android = isAndroidUA(ua);
+    var inApp = isInAppBrowser(ua);
     var steps = [];
-    var hint = '아래 방법으로 추가하면 앱처럼 홈 화면에서 한 번에 열려요.';
+    var hint = '';
     if (/KAKAOTALK/i.test(ua)) {
-      hint = '카카오톡 안에서 열려 있어요. 카톡에서는 바로 추가가 안 돼서 다른 브라우저로 열어 추가해요.';
-      steps = ['오른쪽 위(또는 아래) ⋮ → 다른 브라우저로 열기 → 홈 화면에 추가'];
-    } else if (/SamsungBrowser/i.test(ua)) {
-      steps = ['하단 ≡ → 현재 페이지 추가 → 홈 화면'];
+      hint = '카카오톡 안에서 열려 있어요. 카톡은 설치 창을 직접 띄울 수 없어요. 아래 버튼으로 Chrome에서 열면 [홈 화면에 추가] 창이 떠요.';
+      steps = [
+        "상단 ⋮ → Chrome/Samsung Internet에서 열기 (또는 아래 [Chrome으로 열어서 바로가기 만들기] 버튼)",
+        '열린 Chrome에서 상단 ⋮ → 홈 화면에 추가 (또는 앱 설치)',
+        '설치 창이 뜨면 [추가]·[설치]를 한 번만 누르면 바로가기가 바로 만들어져요.'
+      ];
+    } else if (android && /SamsungBrowser/i.test(ua)) {
+      hint = '인앱·커스텀 탭처럼 화면 아래 ≡ 메뉴가 없는 곳에서는 위쪽 ⋮만 보여요. 상단 ⋮에서 Chrome/Samsung Internet으로 열거나, 설치 창이 뜨면 [추가]를 한 번만 눌러 주세요.';
+      steps = [
+        '상단 ⋮ → Chrome/Samsung Internet에서 열기 (카톡·인앱·커스텀 탭에서 열려 있을 때)',
+        '열린 브라우저에서 상단 또는 하단 메뉴 → 홈 화면에 추가 (또는 앱 설치)',
+        '설치 창이 뜨면 [추가]·[설치]를 한 번만 누르면 바로가기가 바로 만들어져요.'
+      ];
+    } else if (android) {
+      hint = '설치 창이 아직 뜨지 않았어요. 상단 ⋮ → Chrome/Samsung Internet에서 열기로 넘기거나, 상단 ⋮ → 홈 화면에 추가(앱 설치)를 눌러 주세요. 확인 창의 [추가]를 한 번 누르면 바로가기가 만들어져요.';
+      steps = [
+        '상단 ⋮ → Chrome/Samsung Internet에서 열기 (카톡·인앱·커스텀 탭에서 열려 있을 때)',
+        '상단 ⋮ → 홈 화면에 추가 (또는 앱 설치)',
+        '설치 창이 뜨면 [추가]·[설치]를 한 번만 누르면 바로가기가 바로 만들어져요.'
+      ];
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
-      steps = ['하단 공유(□↑) → 홈 화면에 추가'];
-    } else if (/Android/i.test(ua)) {
-      steps = ['브라우저 메뉴 ⋮ → 홈 화면에 추가 (또는 앱 설치)'];
+      if (inApp) {
+        hint = '앱 안에서 열려 있어요. 상단 ⋮ → Safari에서 열기로 넘긴 뒤 추가해 주세요.';
+        steps = ['상단 ⋮ → Safari에서 열기', '하단 공유(□↑) → 홈 화면에 추가'];
+      } else {
+        steps = ['하단 공유(□↑) → 홈 화면에 추가'];
+      }
     } else {
+      hint = '주소창 오른쪽 설치 아이콘이나 메뉴에서 추가하면 앱처럼 한 화면에 열려요.';
       steps = ['주소창 오른쪽 앱 설치 아이콘', '또는 ⋮ → 앱 → 이 사이트를 앱으로 설치'];
     }
     var list = $('guideList');
     while (list.firstChild) list.removeChild(list.firstChild);
     for (var i = 0; i < steps.length; i++) list.appendChild(el('li', null, steps[i]));
     $('guideModalHint').textContent = hint;
+    var chromeBtn = $('openChromeBtn');
+    if (chromeBtn) {
+      // Android에서만: Chrome으로 넘겨 설치 팝업(beforeinstallprompt)을 받게 하는 1탭 버튼
+      chromeBtn.hidden = !android;
+      if (android) {
+        chromeBtn.onclick = function () { window.location.href = CHROME_INTENT_URL; };
+        try { chromeBtn.setAttribute('data-intent', CHROME_INTENT_URL); } catch (e) {}
+      } else {
+        chromeBtn.onclick = null;
+        try { chromeBtn.removeAttribute('data-intent'); } catch (e) {}
+      }
+    }
     $('guideModalBack').classList.add('show');
     syncModalOpen();
   }
@@ -1391,11 +1598,17 @@
     if (isStandaloneApp()) { btn.hidden = true; return; }
     btn.hidden = false;
     btn.addEventListener('click', function () {
+      // ① beforeinstallprompt가 잡혀 있으면 → 즉시 시스템 [홈 화면에 추가/설치] 창을 띄운다.
       var dp = state.deferredPrompt;
       if (dp && typeof dp.prompt === 'function') {
         state.deferredPrompt = null;
-        try { dp.prompt(); return; } catch (e) { /* 안내 모달로 이어 감 */ }
+        try {
+          var res = dp.prompt();
+          if (res && typeof res.catch === 'function') res.catch(function () { /* 취소·실패는 조용히 넘어감 */ });
+          return;
+        } catch (e) { /* 띄우지 못하면 아래 안내 모달로 이어 감 */ }
       }
+      // ② 아직 설치 창을 못 띄우는 환경(카톡·커스텀 탭 등) → 상단 ⋮ 안내 + Android는 1탭 Chrome 열기 버튼
       openGuideModal();
     });
   }
@@ -1418,6 +1631,7 @@
 
   function openAddModal() {
     $('inTitle').value = '';
+    $('inDesc').value = '';
     $('inOwner').value = '';
     $('modalErr').textContent = '';
     $('autoCreatorName').textContent = state.who || '-';
@@ -1439,6 +1653,7 @@
     // 이름이 비어 있으면(최초 사용자) 이름 선택을 거친 뒤 자동 저장을 이어 간다.
     if (!state.who) { openNameModal(function () { submitModal(); }); return; }
     var title = trimStr($('inTitle').value);
+    var desc = cleanDesc($('inDesc').value);
     var owner = trimStr($('inOwner').value);
     if (!title) {
       $('modalErr').textContent = '안건 제목을 입력해 주세요.';
@@ -1450,7 +1665,9 @@
     $('modalSubmit').disabled = true;
     $('modalCancel').disabled = true;
 
-    apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.who })
+    state.descEditId = '';
+    state.descDraft = '';
+    apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.who, desc: desc })
       .then(function (data) {
         state.busy = false;
         if (data && data.id) state.expanded[data.id] = true;
@@ -1638,7 +1855,16 @@
   /* ─────────── 시작 ─────────── */
 
 
+  function registerServiceWorker() {
+    // 최소 Service Worker 등록(네트워크 우선 · 캐시 없음) — 홈 화면 설치 조건 충족용
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패해도 앱은 그대로 동작 */ });
+    } catch (e) { /* ignore */ }
+  }
+
   function init() {
+    registerServiceWorker();
     // ① 카카오 로그인 콜백(?code=) → 자동 처리 (최우선, handleKakaoCallback에서 이어 감)
     // ② 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
     // ③ 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
