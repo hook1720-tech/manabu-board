@@ -485,7 +485,7 @@
   </div>
 
   <div class="who-line" id="whoLine">
-    <span class="who-names" id="whoNames">리더십: <b>홍욱 · 임현주 · 조인수 · 홍길자</b></span>
+    <span class="who-names" id="whoNames">리더십: <b>홍욱 · 임현주 · 조인수 · 홍길자 · 강차돌</b></span>
     <span class="who-tools">
       <button class="who-toggle" id="toggleAllBtn" type="button" hidden>전체 펼치기</button>
       <button class="who-me" id="whoMe" type="button" title="접속 이름 변경">접속: 미선택</button>
@@ -630,7 +630,7 @@
   var ADMIN_NAME = '홍욱';
   var ADMIN_ONLY_MSG = '상태 변경·삭제는 홍욱님만 할 수 있어요.';
   var ADMIN_LOGIN_MSG = '홍욱님 카카오 로그인 후 이용해 주세요.';
-  var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자'];
+  var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자', '강차돌'];
 
   /* 카카오 로그인 — JavaScript 키는 공개용 키. REST API 키·Client Secret은 서버(스크립트 속성)에만 */
   var KAKAO_JS_KEY = 'a2d1984ff6d9e6c6794f9b8c66883c49';
@@ -1826,7 +1826,7 @@
     setTimeout(function () { $('inOwnerEdit').focus(); }, 60);
   }
 
-  /** 담당자 빠른 선택 칩: 미정 · 홍욱 · 임현주 · 조인수 · 홍길자 */
+  /** 담당자 빠른 선택 칩: 미정 · 홍욱 · 임현주 · 조인수 · 홍길자 · 강차돌 */
   function renderOwnerPick() {
     var box = $('ownerPick');
     if (!box) return;
