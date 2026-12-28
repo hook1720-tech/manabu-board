@@ -158,6 +158,14 @@
   .sum-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
   .sum-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .sum-stats { font-size: 11px; color: var(--muted); white-space: nowrap; flex: none; font-weight: 600; }
+  /* 펼친 카드 요약 아랫줄의 '담당 [미정 ▾]' 클릭 알약 (display:inline → 줄 높이 증가 0px) */
+  .owner-pill {
+    display: inline; padding: 1px 6px; margin: 0 1px;
+    border-radius: 8px; border: 1px dashed #9fbfb2; background: var(--accent-soft);
+    color: var(--accent); font-size: 10.5px; font-weight: 700; line-height: inherit;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .owner-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .sum-divider { height: 1px; background: #edf0eb; margin-top: 8px; }
 
   /* 펼침 3행: 긴급/보통 + 찬성/반대 4열 1줄 */
@@ -222,6 +230,10 @@
     white-space: nowrap;
   }
   .del-btn:active { transform: scale(0.985); }
+  /* 홍욱님 전용 잠금: 진행중·완료·부결·삭제 4버튼 (isAdmin()이 아닐 때) */
+  .state-btn.locked, .del-btn.locked { opacity: 0.45; cursor: not-allowed; }
+  .state-btn.locked:active, .del-btn.locked:active { transform: none; }
+  .admin-note { margin-top: 3px; text-align: right; font-size: 10.5px; line-height: 1.2; color: #8c948f; }
 
   .foot-note { text-align: center; font-size: 11.5px; color: #7a837d; padding: 8px 16px 0; }
 
@@ -292,6 +304,16 @@
   .name-pick-btn:active { transform: scale(0.985); }
   .name-pick-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .name-close { width: 100%; margin-top: 12px; }
+
+  /* 담당자 지정 모달: 빠른 선택 칩 + 직접 입력 */
+  .owner-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .owner-chip {
+    min-height: 36px; padding: 0 13px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .owner-chip:active { transform: scale(0.97); }
+  .owner-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   /* 토스트 */
   .toast {
@@ -512,8 +534,10 @@
   <div class="modal">
     <h2 id="ownerModalTitle">담당자 지정</h2>
     <p class="hint" id="ownerModalHint"></p>
-    <label class="field-label" for="inOwnerEdit">담당자</label>
-    <input class="field" id="inOwnerEdit" type="text" maxlength="60" placeholder="예: 홍욱 · 조인수 (비우면 미정)" autocomplete="off" />
+    <span class="field-label">빠른 선택</span>
+    <div class="owner-pick" id="ownerPick" role="group" aria-label="담당자 빠른 선택"></div>
+    <label class="field-label" for="inOwnerEdit">담당자 이름 직접 입력</label>
+    <input class="field" id="inOwnerEdit" type="text" maxlength="60" placeholder="이름 직접 입력" autocomplete="off" />
     <div class="modal-err" id="ownerModalErr"></div>
     <div class="modal-actions">
       <button class="m-btn" id="ownerCancel" type="button">취소</button>
@@ -591,6 +615,10 @@
   'use strict';
 
   var STORAGE_KEY = 'manabu_leader_board_who_v1';
+  var KAKAO_ID_KEY = 'manabu_leader_board_kakao_id_v1';
+  var ADMIN_NAME = '홍욱';
+  var ADMIN_ONLY_MSG = '상태 변경·삭제는 홍욱님만 할 수 있어요.';
+  var ADMIN_LOGIN_MSG = '홍욱님 카카오 로그인 후 이용해 주세요.';
   var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자'];
 
   /* 카카오 로그인 — JavaScript 키는 공개용 키. REST API 키·Client Secret은 서버(스크립트 속성)에만 */
@@ -605,6 +633,7 @@
     names: [],
     today: '',
     who: '',
+    kakaoId: '',
     tab: '진행중',
     busy: false,
     modalCat: '보통',
@@ -656,6 +685,35 @@
 
   function loadWho() {
     try { return window.localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  /** 카카오 로그인 사용자 ID 저장(빈 값이면 지움) */
+  function saveKakaoId(id) {
+    try {
+      if (id) window.localStorage.setItem(KAKAO_ID_KEY, String(id));
+      else window.localStorage.removeItem(KAKAO_ID_KEY);
+    } catch (e) { /* 저장 불가한 환경은 그냥 넘어감 */ }
+  }
+
+  function loadKakaoId() {
+    try { return window.localStorage.getItem(KAKAO_ID_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  /** 홍욱님 전용 권한: 접속 이름이 '홍욱'이고, 카카오 로그인으로 받은 kakaoId가 저장돼 있을 때만 */
+  function isAdmin() {
+    return state.who === ADMIN_NAME && Boolean(state.kakaoId);
+  }
+
+  /** 상태 변경·삭제(홍욱님 전용) 잠금 확인 — 통과하면 true, 아니면 안내하고 false */
+  function adminGate() {
+    if (isAdmin()) return true;
+    if (state.who === ADMIN_NAME) {
+      toast(ADMIN_LOGIN_MSG);
+      openLoginModal();
+    } else {
+      toast(ADMIN_ONLY_MSG);
+    }
+    return false;
   }
 
   /** 개인 전용 링크의 ?me=이름 값 읽기 (URLSearchParams 우선, 구형 브라우저는 정규식) */
@@ -963,17 +1021,44 @@
 
     var hasCreator = !!(item.creator && String(item.creator).replace(/\s/g, ''));
     var ownerText = item.owner ? item.owner : '미정';
-    var metaText = '등록자 ' + (hasCreator ? item.creator : '-') + ' · 담당 ' + ownerText + ' · ' + shortDate(item.createdAt);
+    var creatorText = hasCreator ? item.creator : '-';
+    var dateText = shortDate(item.createdAt);
+    var metaText = '등록자 ' + creatorText + ' · 담당 ' + ownerText + ' · ' + dateText;
     var ops = item.opinions || [];
     var stats = '찬' + (item.agree ? item.agree.length : 0) + ' · 반' + (item.oppose ? item.oppose.length : 0) + ' · 의견' + ops.length;
 
     var bottom = el('div', 'sum-bottom');
-    bottom.appendChild(el('span', 'sum-meta', metaText));
+    if (expanded) {
+      // 펼친 카드: 요약 아랫줄의 '담당 [미정 ▾]'을 눌러 담당자를 지정·수정 (모든 리더 가능)
+      var meta = el('span', 'sum-meta');
+      meta.appendChild(document.createTextNode('등록자 ' + creatorText + ' · 담당 '));
+      var ownerPill = el('span', 'owner-pill', ownerText + ' ▾');
+      ownerPill.setAttribute('role', 'button');
+      ownerPill.setAttribute('tabindex', '0');
+      ownerPill.setAttribute('aria-label', '담당자 지정 (현재 ' + ownerText + ')');
+      ownerPill.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        openOwnerModal(item);
+      });
+      ownerPill.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 32) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openOwnerModal(item);
+        }
+      });
+      meta.appendChild(ownerPill);
+      meta.appendChild(document.createTextNode(' · ' + dateText));
+      bottom.appendChild(meta);
+    } else {
+      bottom.appendChild(el('span', 'sum-meta', metaText));
+    }
     bottom.appendChild(el('span', 'sum-stats', stats));
     head.appendChild(bottom);
 
     head.addEventListener('click', function () { toggleExpanded(item.id); });
     head.addEventListener('keydown', function (ev) {
+      if (ev.target && ev.target !== head) return; // 담당 알약 버튼 위 키 입력은 아코디언 토글 안 함
       if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 32) {
         ev.preventDefault();
         toggleExpanded(item.id);
@@ -1150,35 +1235,50 @@
     box.appendChild(inputRow);
     card.appendChild(box);
 
-    // 6행: 진행중 · 완료 · 부결 · 삭제 4열 1줄
-    var stateRow = el('div', 'state-row');
-    var progBtn = el('button', 'state-btn prog' + (item.status === '진행중' ? ' on' : ''), '진행중');
+    // 6행: 진행중 · 완료 · 부결 · 삭제 4열 1줄 — 홍욱님(카카오 로그인) 전용, 그 외에는 잠금
+    var admin = isAdmin();
+    var lockCls = admin ? '' : ' locked';
+    var stateRow = el('div', 'state-row' + lockCls);
+    var progBtn = el('button', 'state-btn prog' + (item.status === '진행중' ? ' on' : '') + lockCls, '진행중');
     progBtn.type = 'button';
     progBtn.setAttribute('aria-pressed', item.status === '진행중' ? 'true' : 'false');
     progBtn.addEventListener('click', function () {
+      if (!adminGate()) return;
       if (item.status !== '진행중') doStatus(item.id, '진행중');
     });
-    var doneBtn = el('button', 'state-btn done' + (item.status === '완료' ? ' on' : ''), '완료');
+    var doneBtn = el('button', 'state-btn done' + (item.status === '완료' ? ' on' : '') + lockCls, '완료');
     doneBtn.type = 'button';
     doneBtn.setAttribute('aria-pressed', item.status === '완료' ? 'true' : 'false');
     doneBtn.addEventListener('click', function () {
+      if (!adminGate()) return;
       if (item.status !== '완료') doStatus(item.id, '완료');
     });
-    var rejBtn = el('button', 'state-btn rej' + (item.status === '부결' ? ' on' : ''), '부결');
+    var rejBtn = el('button', 'state-btn rej' + (item.status === '부결' ? ' on' : '') + lockCls, '부결');
     rejBtn.type = 'button';
     rejBtn.setAttribute('aria-pressed', item.status === '부결' ? 'true' : 'false');
     rejBtn.addEventListener('click', function () {
+      if (!adminGate()) return;
       if (item.status !== '부결') doStatus(item.id, '부결');
     });
-    var delBtn = el('button', 'del-btn', '삭제');
+    var delBtn = el('button', 'del-btn' + lockCls, '삭제');
     delBtn.type = 'button';
     delBtn.setAttribute('aria-label', item.title + ' 삭제');
-    delBtn.addEventListener('click', function () { openDeleteModal(item); });
+    delBtn.addEventListener('click', function () {
+      if (!adminGate()) return;
+      openDeleteModal(item);
+    });
+    if (!admin) {
+      progBtn.setAttribute('aria-disabled', 'true');
+      doneBtn.setAttribute('aria-disabled', 'true');
+      rejBtn.setAttribute('aria-disabled', 'true');
+      delBtn.setAttribute('aria-disabled', 'true');
+    }
     stateRow.appendChild(progBtn);
     stateRow.appendChild(doneBtn);
     stateRow.appendChild(rejBtn);
     stateRow.appendChild(delBtn);
     card.appendChild(stateRow);
+    if (!admin) card.appendChild(el('div', 'admin-note', '상태 변경·삭제: 홍욱님 전용'));
 
     return card;
   }
@@ -1263,8 +1363,9 @@
 
   function doStatus(id, status) {
     if (state.busy) return;
+    if (!isAdmin()) { adminGate(); return; }
     state.busy = true;
-    apiPost('setStatus', { id: id, status: status })
+    apiPost('setStatus', { id: id, status: status, who: state.who, kakaoId: state.kakaoId })
       .then(function () {
         state.busy = false;
         state.tab = (status === '완료' || status === '부결') ? status : '진행중';
@@ -1354,6 +1455,7 @@
   function chooseName(name) {
     if (!isLeaderName(name)) return;
     var after = state.nameAfter;
+    if (state.who && state.who !== name) { state.kakaoId = ''; saveKakaoId(''); }
     state.who = name;
     saveWho(name);
     closeNameModal();
@@ -1691,9 +1793,46 @@
     $('ownerModalHint').textContent = item.title + ' · 담당자를 비워 두면 미정으로 저장돼요.';
     $('inOwnerEdit').value = item.owner || '';
     $('ownerModalErr').textContent = '';
+    renderOwnerPick();
+    syncOwnerChips();
     $('ownerModalBack').classList.add('show');
     document.body.classList.add('modal-open');
     setTimeout(function () { $('inOwnerEdit').focus(); }, 60);
+  }
+
+  /** 담당자 빠른 선택 칩: 미정 · 홍욱 · 임현주 · 조인수 · 홍길자 */
+  function renderOwnerPick() {
+    var box = $('ownerPick');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var names = ['미정'].concat(leaderNames());
+    for (var i = 0; i < names.length; i++) {
+      (function (label) {
+        var val = (label === '미정') ? '' : label;
+        var btn = el('button', 'owner-chip', label);
+        btn.type = 'button';
+        btn.setAttribute('data-owner', val);
+        btn.addEventListener('click', function () {
+          $('inOwnerEdit').value = val;
+          $('ownerModalErr').textContent = '';
+          syncOwnerChips();
+        });
+        box.appendChild(btn);
+      })(names[i]);
+    }
+  }
+
+  /** 직접 입력칸의 현재 값과 같은 칩을 강조 표시한다. */
+  function syncOwnerChips() {
+    var box = $('ownerPick');
+    if (!box) return;
+    var cur = trimStr($('inOwnerEdit').value);
+    var btns = box.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var on = (btns[i].getAttribute('data-owner') || '') === cur;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
 
   function closeOwnerModal() {
@@ -1717,7 +1856,7 @@
         closeOwnerModal();
         if (data && data.items) applyBoardData(data);
         else refresh(false);
-        toast(owner ? ('담당자를 ' + owner + '으로 저장했어요.') : '담당자를 미정으로 비웠어요.');
+        toast('담당자를 저장했어요.');
       })
       .catch(function (err) {
         state.busy = false;
@@ -1747,11 +1886,12 @@
 
   function submitDelete() {
     if (state.busy || !state.delId) return;
+    if (!isAdmin()) { closeDeleteModal(); adminGate(); return; }
     state.busy = true;
     $('delConfirm').disabled = true;
     $('delCancel').disabled = true;
 
-    apiPost('deleteItem', { id: state.delId })
+    apiPost('deleteItem', { id: state.delId, who: state.who, kakaoId: state.kakaoId })
       .then(function (data) {
         state.busy = false;
         closeDeleteModal();
@@ -1786,6 +1926,9 @@
         if (data && data.who && isLeaderName(data.who)) {
           state.who = data.who;
           saveWho(data.who);
+          // 홍욱님 카카오 로그인일 때만 kakaoId를 저장한다(진행중·완료·부결·삭제 권한 확인용).
+          state.kakaoId = (data.who === ADMIN_NAME && data.kakaoId) ? String(data.kakaoId) : '';
+          saveKakaoId(state.kakaoId);
           renderWhoLine();
           toast('카카오 로그인 완료 · ' + data.who);
           if (state.loginAfter) { var after = state.loginAfter; state.loginAfter = null; setTimeout(after, 0); }
@@ -1812,8 +1955,11 @@
     apiPost('bindKakao', { kakaoId: state.kakaoPending.kakaoId, nickname: state.kakaoPending.nickname, who: name })
       .then(function (data) {
         state.kakaoBusy = false;
+        var boundKakaoId = String((data && data.kakaoId) || (state.kakaoPending && state.kakaoPending.kakaoId) || '');
         state.who = (data && data.who) ? data.who : name;
         saveWho(state.who);
+        state.kakaoId = (state.who === ADMIN_NAME && boundKakaoId) ? boundKakaoId : '';
+        saveKakaoId(state.kakaoId);
         closeBindModal();
         renderWhoLine();
         toast('연결 완료 · ' + state.who);
@@ -1865,6 +2011,7 @@
 
   function init() {
     registerServiceWorker();
+    state.kakaoId = loadKakaoId();
     // ① 카카오 로그인 콜백(?code=) → 자동 처리 (최우선, handleKakaoCallback에서 이어 감)
     // ② 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
     // ③ 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
@@ -1957,6 +2104,7 @@
     });
     $('ownerCancel').addEventListener('click', closeOwnerModal);
     $('ownerSave').addEventListener('click', submitOwnerModal);
+    $('inOwnerEdit').addEventListener('input', syncOwnerChips);
     $('ownerModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('ownerModalBack')) closeOwnerModal();
     });
