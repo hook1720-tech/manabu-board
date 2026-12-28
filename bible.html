@@ -287,7 +287,7 @@ function render(){
   var ranks=[]; ranked.forEach(function(m,i){ ranks.push(i>0 && m.monthChapters===ranked[i-1].monthChapters ? ranks[i-1] : i+1); });
   document.getElementById('rankDesc').innerHTML =
     esc(state.monthLabel)+' · 이번 달 읽은 장 수 기준 · 5위까지만 보여줘요<br>막대와 %는 성공률(주 7일 기준, 읽어야 할 날 '+state.elapsedDays+'일 중 성공한 날)이에요';
-  var top=ranked.filter(function(m,i){return ranks[i]<=5});
+  var top=ranked.filter(function(m){return m.monthChapters>0}).slice(0,5);
   var anyMonth=unique.some(function(m){return m.monthChapters>0});
   document.getElementById('ranking').innerHTML = !anyMonth
     ? '<div class="rank-empty">이번 달 아직 체크한 분이 없어요. 첫 체크를 하면 순위가 나타나요.</div>'
