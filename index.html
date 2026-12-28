@@ -22,6 +22,8 @@
     --prog-soft: #fef6e7;
     --done: #15803d;
     --done-soft: #ecf8f0;
+    --rej: #9e2a3b;
+    --rej-soft: #fbecee;
     --urgent: #e5484d;
     --urgent-soft: #fdecea;
     --normal: #5b665f;
@@ -58,13 +60,14 @@
   }
   .add-btn:active { transform: scale(0.97); }
 
-  .tabs { display: flex; gap: 8px; padding: 12px 14px 4px; }
+  .tabs { display: flex; gap: 6px; padding: 12px 14px 4px; }
   .tab {
     flex: 1; text-align: center;
-    padding: 10px 8px; border-radius: 12px;
-    font-size: 14px; font-weight: 700;
+    padding: 10px 4px; border-radius: 12px;
+    font-size: 13.5px; font-weight: 700; letter-spacing: -0.2px;
     background: #e9ece7; color: var(--muted);
     border: none; cursor: pointer;
+    white-space: nowrap; min-height: 44px;
   }
   .tab.active {
     background: var(--card); color: var(--accent);
@@ -130,6 +133,7 @@
   .badge { font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
   .badge.prog { background: var(--prog-soft); color: var(--prog); }
   .badge.done { background: var(--done-soft); color: var(--done); }
+  .badge.rej { background: var(--rej-soft); color: var(--rej); }
   .badge.cat-urgent { background: var(--urgent); color: #fff; }
   .badge.cat-normal { background: var(--normal-soft); color: var(--normal); }
 
@@ -194,16 +198,26 @@
   .state-row {
     margin-top: 12px; padding-top: 12px;
     border-top: 1px solid #edf0eb;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
   }
   .state-btn {
-    min-height: 44px; border-radius: 11px;
+    min-height: 44px; border-radius: 11px; padding: 0 4px;
     border: 1.5px solid var(--line); background: #fff;
-    font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer;
+    font-size: 13.5px; font-weight: 800; color: var(--muted); cursor: pointer;
+    white-space: nowrap;
   }
   .state-btn:active { transform: scale(0.985); }
   .state-btn.prog.on { background: var(--prog-soft); border-color: #d97706; color: var(--prog); }
   .state-btn.done.on { background: var(--done); border-color: var(--done); color: #fff; }
+  .state-btn.rej.on { background: var(--rej); border-color: var(--rej); color: #fff; }
+
+  .del-row { margin-top: 8px; display: flex; justify-content: flex-end; }
+  .del-btn {
+    min-height: 44px; padding: 0 16px; border-radius: 11px;
+    border: 1.5px solid #efc9ce; background: #fff;
+    color: var(--rej); font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .del-btn:active { transform: scale(0.985); }
 
   .foot-note { text-align: center; font-size: 11.5px; color: #7a837d; padding: 8px 16px 0; }
 
@@ -236,7 +250,13 @@
     border: 1.5px solid var(--line); background: #fff; color: var(--muted); cursor: pointer;
   }
   .m-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .m-btn.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
   .m-btn:disabled { opacity: 0.55; }
+  .del-target {
+    margin: 8px 0 6px; padding: 10px 12px; border-radius: 10px;
+    background: #f8f9f7; border: 1px solid #ebeee9;
+    font-size: 14px; font-weight: 800; color: var(--ink); word-break: break-word;
+  }
 
   /* 모달 안 카테고리 선택 */
   .cat-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -279,6 +299,7 @@
   <div class="tabs">
     <button class="tab active" id="tabProg" type="button">진행중</button>
     <button class="tab" id="tabDone" type="button">완료</button>
+    <button class="tab" id="tabRej" type="button">부결</button>
   </div>
 
   <div class="who-bar" id="whoBar">
@@ -333,6 +354,20 @@
   </div>
 </div>
 
+<!-- 안건 삭제 확인 모달 -->
+<div class="modal-back" id="delModalBack" role="dialog" aria-modal="true" aria-labelledby="delModalHead">
+  <div class="modal">
+    <h2 id="delModalHead">안건을 삭제할까요?</h2>
+    <p class="del-target" id="delModalTarget"></p>
+    <p class="hint">투표와 의견도 함께 삭제되며 되돌릴 수 없어요.</p>
+    <div class="modal-err" id="delModalErr"></div>
+    <div class="modal-actions">
+      <button class="m-btn" id="delCancel" type="button">취소</button>
+      <button class="m-btn danger" id="delConfirm" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -352,7 +387,8 @@
     tab: '진행중',
     busy: false,
     modalCat: '보통',
-    ownerEditId: ''
+    ownerEditId: '',
+    delId: ''
   };
 
   var toastTimer = null;
@@ -454,15 +490,20 @@
   /* ─────────── 그리기 ─────────── */
 
   function renderTabs() {
-    var prog = 0, done = 0;
+    var prog = 0, done = 0, rej = 0;
     for (var i = 0; i < state.items.length; i++) {
-      if (state.items[i].status === '완료') done++; else prog++;
+      var st = state.items[i].status;
+      if (st === '완료') done++;
+      else if (st === '부결') rej++;
+      else prog++;
     }
-    var tp = $('tabProg'), td = $('tabDone');
+    var tp = $('tabProg'), td = $('tabDone'), tr = $('tabRej');
     tp.textContent = '진행중 ' + prog + '건';
     td.textContent = '완료 ' + done + '건';
+    tr.textContent = '부결 ' + rej + '건';
     tp.classList.toggle('active', state.tab === '진행중');
     td.classList.toggle('active', state.tab === '완료');
+    tr.classList.toggle('active', state.tab === '부결');
   }
 
   function renderWho() {
@@ -556,11 +597,12 @@
 
     if (!urgent.length && !normal.length) {
       if (state.tab === '완료') setListMessage('완료된 안건이 없어요', '완료 처리한 안건이 여기에 모입니다.');
+      else if (state.tab === '부결') setListMessage('부결된 안건이 없어요', '부결 처리한 안건이 여기에 모입니다.');
       else setListMessage('진행중인 안건이 없어요', '오른쪽 위 [+ 안건 추가]로 새 안건을 올려 보세요.');
       return;
     }
 
-    // 진행중·완료 모두 긴급을 맨 위에, 보통을 그 아래 구역으로 보여준다.
+    // 진행중·완료·부결 모두 긴급을 맨 위에, 보통을 그 아래 구역으로 보여준다.
     var i2;
     if (urgent.length) {
       list.appendChild(groupHead(true, urgent.length));
@@ -581,7 +623,9 @@
     head.appendChild(el('div', 'title', item.title));
     var badges = el('div', 'badges');
     badges.appendChild(el('span', 'badge ' + (isUrgent ? 'cat-urgent' : 'cat-normal'), isUrgent ? '긴급' : '보통'));
-    badges.appendChild(el('span', 'badge ' + (item.status === '완료' ? 'done' : 'prog'), item.status === '완료' ? '완료' : '진행중'));
+    var statusLabel = item.status === '완료' ? '완료' : (item.status === '부결' ? '부결' : '진행중');
+    var statusCls = statusLabel === '완료' ? 'done' : (statusLabel === '부결' ? 'rej' : 'prog');
+    badges.appendChild(el('span', 'badge ' + statusCls, statusLabel));
     head.appendChild(badges);
     card.appendChild(head);
 
@@ -594,7 +638,7 @@
     ownerBtn.addEventListener('click', function () { openOwnerModal(item); });
     meta.appendChild(ownerBtn);
     var dateText = '등록 ' + shortDate(item.createdAt);
-    if (item.status === '완료' && item.doneAt) dateText += ' · 완료 ' + shortDate(item.doneAt);
+    if (item.status !== '진행중' && item.doneAt) dateText += ' · ' + statusLabel + ' ' + shortDate(item.doneAt);
     meta.appendChild(el('span', 'meta-date', dateText));
     card.appendChild(meta);
 
@@ -680,21 +724,39 @@
     box.appendChild(inputRow);
     card.appendChild(box);
 
-    // 상태 변경
+    // 상태 변경: 진행중 · 완료 · 부결
     var stateRow = el('div', 'state-row');
     var progBtn = el('button', 'state-btn prog' + (item.status === '진행중' ? ' on' : ''), '진행중');
     progBtn.type = 'button';
+    progBtn.setAttribute('aria-pressed', item.status === '진행중' ? 'true' : 'false');
     progBtn.addEventListener('click', function () {
       if (item.status !== '진행중') doStatus(item.id, '진행중');
     });
-    var doneBtn = el('button', 'state-btn done' + (item.status === '완료' ? ' on' : ''), '완료 처리');
+    var doneBtn = el('button', 'state-btn done' + (item.status === '완료' ? ' on' : ''), '완료');
     doneBtn.type = 'button';
+    doneBtn.setAttribute('aria-pressed', item.status === '완료' ? 'true' : 'false');
     doneBtn.addEventListener('click', function () {
       if (item.status !== '완료') doStatus(item.id, '완료');
     });
+    var rejBtn = el('button', 'state-btn rej' + (item.status === '부결' ? ' on' : ''), '부결');
+    rejBtn.type = 'button';
+    rejBtn.setAttribute('aria-pressed', item.status === '부결' ? 'true' : 'false');
+    rejBtn.addEventListener('click', function () {
+      if (item.status !== '부결') doStatus(item.id, '부결');
+    });
     stateRow.appendChild(progBtn);
     stateRow.appendChild(doneBtn);
+    stateRow.appendChild(rejBtn);
     card.appendChild(stateRow);
+
+    // 삭제(확인 모달을 거친 뒤에만 지운다)
+    var delRow = el('div', 'del-row');
+    var delBtn = el('button', 'del-btn', '삭제');
+    delBtn.type = 'button';
+    delBtn.setAttribute('aria-label', item.title + ' 삭제');
+    delBtn.addEventListener('click', function () { openDeleteModal(item); });
+    delRow.appendChild(delBtn);
+    card.appendChild(delRow);
 
     return card;
   }
@@ -774,13 +836,10 @@
     apiPost('setStatus', { id: id, status: status })
       .then(function () {
         state.busy = false;
-        if (status === '완료') {
-          state.tab = '완료';
-          toast('완료로 옮겼어요.');
-        } else {
-          state.tab = '진행중';
-          toast('진행중으로 되돌렸어요.');
-        }
+        state.tab = (status === '완료' || status === '부결') ? status : '진행중';
+        if (status === '완료') toast('완료로 옮겼어요.');
+        else if (status === '부결') toast('부결로 옮겼어요.');
+        else toast('진행중으로 되돌렸어요.');
         refresh(false);
       })
       .catch(failHandler);
@@ -822,7 +881,7 @@
 
   function closeModal() {
     $('modalBack').classList.remove('show');
-    if (!$('ownerModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    if (!$('ownerModalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
     $('modalSubmit').disabled = false;
     $('modalCancel').disabled = false;
   }
@@ -871,7 +930,7 @@
 
   function closeOwnerModal() {
     $('ownerModalBack').classList.remove('show');
-    if (!$('modalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    if (!$('modalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
     $('ownerSave').disabled = false;
     $('ownerCancel').disabled = false;
   }
@@ -900,6 +959,46 @@
       });
   }
 
+  /* ─────────── 삭제 확인 모달 ─────────── */
+
+  function openDeleteModal(item) {
+    state.delId = item.id;
+    $('delModalTarget').textContent = item.title;
+    $('delModalErr').textContent = '';
+    $('delModalBack').classList.add('show');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeDeleteModal() {
+    state.delId = '';
+    $('delModalBack').classList.remove('show');
+    if (!$('modalBack').classList.contains('show') && !$('ownerModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    $('delConfirm').disabled = false;
+    $('delCancel').disabled = false;
+  }
+
+  function submitDelete() {
+    if (state.busy || !state.delId) return;
+    state.busy = true;
+    $('delConfirm').disabled = true;
+    $('delCancel').disabled = true;
+
+    apiPost('deleteItem', { id: state.delId })
+      .then(function (data) {
+        state.busy = false;
+        closeDeleteModal();
+        if (data && data.items) applyBoardData(data);
+        else refresh(false);
+        toast('안건을 삭제했어요.');
+      })
+      .catch(function (err) {
+        state.busy = false;
+        $('delConfirm').disabled = false;
+        $('delCancel').disabled = false;
+        $('delModalErr').textContent = (err && err.message) ? err.message : '삭제하지 못했어요. 다시 시도해 주세요.';
+      });
+  }
+
   /* ─────────── 시작 ─────────── */
 
   function init() {
@@ -912,6 +1011,11 @@
     });
     $('tabDone').addEventListener('click', function () {
       state.tab = '완료';
+      renderTabs();
+      renderList();
+    });
+    $('tabRej').addEventListener('click', function () {
+      state.tab = '부결';
       renderTabs();
       renderList();
     });
@@ -948,10 +1052,16 @@
         submitOwnerModal();
       }
     });
+    $('delCancel').addEventListener('click', closeDeleteModal);
+    $('delConfirm').addEventListener('click', submitDelete);
+    $('delModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('delModalBack')) closeDeleteModal();
+    });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' || ev.keyCode === 27) {
         closeModal();
         closeOwnerModal();
+        closeDeleteModal();
       }
     });
 
