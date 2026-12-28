@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>만나부 1년이면 성경일독! 챌린지</title>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;background:#f6f3ec;color:#222}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:26px;margin:10px 0 4px} .sub{color:#666;margin:0 0 14px}
+  .card{background:#fff;border:1px solid #e5ddcf;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .guide{line-height:1.65;word-break:keep-all}
+  button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+  .kakao{background:#fee500;color:#191919;font-weight:700;width:100%;font-size:17px}
+  .check{background:#1d7a3a;color:#fff;font-weight:700;min-width:128px}
+  .check:disabled{background:#c9c9c9;color:#666;cursor:not-allowed}
+  .done{background:#e7f4ea;color:#1d7a3a;font-weight:700;min-width:128px}
+  .open{display:inline-block;background:#d9a400;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 13px}
+  .teams{display:flex;gap:6px;flex-wrap:wrap}.teams button{background:#eee7d8;padding:9px 11px}.teams button.on{background:#1d7a3a;color:#fff}
+  .member{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eee}
+  .member:last-child{border-bottom:0}.name{font-weight:800;font-size:18px;background:none;padding:0;text-align:left}
+  .meta{color:#666;font-size:13px;margin-top:3px;line-height:1.5}.bar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-top:7px;min-width:180px}
+  .bar i{display:block;height:100%;background:#1d7a3a}.actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}
+  .rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0eadc}.rank:last-child{border:0}
+  .badge{width:42px;height:42px;border-radius:50%;background:#f3d27a;display:grid;place-items:center;font-weight:900;position:relative;flex:0 0 auto}
+  .star{position:absolute;right:-11px;top:-13px;color:#e02424;font-size:30px;line-height:1;text-shadow:0 1px 2px #fff}
+  select{font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc;width:100%;margin:8px 0}
+  .primary{background:#1d7a3a;color:#fff;font-weight:700;width:100%}
+  dialog{border:0;border-radius:18px;max-width:680px;width:calc(100% - 24px);max-height:86vh}
+  .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+  .book{background:#faf7ef;border:1px solid #eee2c8;border-radius:12px;padding:10px}.book.current{background:#fff3cd;border-color:#d9a400}
+  .small{font-size:12px;color:#777}.error{color:#b00020;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>만나부 1년이면 성경일독! 챌린지</h1>
+  <p class="sub" id="todayLabel"></p>
+
+  <section class="card guide">
+    <div>주 7일 동안 매일 하루 5장씩 읽어요.</div>
+    <div>말씀을 매일매일 읽는 습관을 가지기 위해서에요.</div>
+    <div>하루에 5장씩만 읽을 수 있고 그 이상은 체크가 안 됩니다.</div>
+    <hr>
+    <div>'성경열기'를 누르면 각자 읽어야할 성경이 열려요.</div>
+    <div>본인 진도대로 읽으시면 돼요.</div>
+    <div>본인 이름을 누르시면 본인만의 성경66권 진도가 보여요.</div>
+  </section>
+
+  <section class="card" id="loginCard">
+    <div id="loginArea">불러오는 중…</div>
+    <p class="error" id="error"></p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 6px">RANKING <span style="font-size:15px">(만나부 성경통독)</span></h2>
+    <div class="small" id="rankDesc"></div>
+    <div id="ranking"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 10px">이름순 명단 <span class="small" id="countLabel"></span></h2>
+    <div class="teams" id="teams"></div>
+    <div id="members"></div>
+  </section>
+</div>
+
+<dialog id="bookDialog">
+  <h2 id="bookTitle"></h2>
+  <div class="books" id="books"></div>
+  <p><button class="primary" onclick="document.getElementById('bookDialog').close()">닫기</button></p>
+</dialog>
+
+<script>
+// 배포 후 아래 두 값을 채웁니다.
+var KAKAO_JS_KEY = 'a2d1984ff6d9e6c6794f9b8c66883c49';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyVuU3EIKvkPZ_fYgYHS2BrHbOM6gvdrFCZHTvkOjUL3S5gMEXkQV6krQyrpVCELdbK/exec';
+
+var BOOKS = [
+['창세기',50,'GEN'],['출애굽기',40,'EXO'],['레위기',27,'LEV'],['민수기',36,'NUM'],['신명기',34,'DEU'],
+['여호수아',24,'JOS'],['사사기',21,'JDG'],['룻기',4,'RUT'],['사무엘상',31,'1SA'],['사무엘하',24,'2SA'],
+['열왕기상',22,'1KI'],['열왕기하',25,'2KI'],['역대상',29,'1CH'],['역대하',36,'2CH'],['에스라',10,'EZR'],
+['느헤미야',13,'NEH'],['에스더',10,'EST'],['욥기',42,'JOB'],['시편',150,'PSA'],['잠언',31,'PRO'],
+['전도서',12,'ECC'],['아가',8,'SNG'],['이사야',66,'ISA'],['예레미야',52,'JER'],['예레미야애가',5,'LAM'],
+['에스겔',48,'EZK'],['다니엘',12,'DAN'],['호세아',14,'HOS'],['요엘',3,'JOL'],['아모스',9,'AMO'],
+['오바댜',1,'OBA'],['요나',4,'JON'],['미가',7,'MIC'],['나훔',3,'NAM'],['하박국',3,'HAB'],
+['스바냐',3,'ZEP'],['학개',2,'HAG'],['스가랴',14,'ZEC'],['말라기',4,'MAL'],['마태복음',28,'MAT'],
+['마가복음',16,'MRK'],['누가복음',24,'LUK'],['요한복음',21,'JHN'],['사도행전',28,'ACT'],['로마서',16,'ROM'],
+['고린도전서',16,'1CO'],['고린도후서',13,'2CO'],['갈라디아서',6,'GAL'],['에베소서',6,'EPH'],['빌립보서',4,'PHP'],
+['골로새서',4,'COL'],['데살로니가전서',5,'1TH'],['데살로니가후서',3,'2TH'],['디모데전서',6,'1TI'],['디모데후서',4,'2TI'],
+['디도서',3,'TIT'],['빌레몬서',1,'PHM'],['히브리서',13,'HEB'],['야고보서',5,'JAS'],['베드로전서',5,'1PE'],
+['베드로후서',3,'2PE'],['요한일서',5,'1JN'],['요한이서',1,'2JN'],['요한삼서',1,'3JN'],['유다서',1,'JUD'],
+['요한계시록',22,'REV']
+];
+var state = null;
+var teamFilter = '전체';
+var token = localStorage.getItem('mannabuBibleToken') || '';
+
+function redirectUri(){ return location.origin + location.pathname; }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+function rangeFor(read){
+  var start = Math.min(read, 1188), end = Math.min(start + 4, 1188), acc = 0, s = null, e = null;
+  for (var i=0;i<BOOKS.length;i++){
+    var b=BOOKS[i];
+    if (!s && start < acc + b[1]) s = {name:b[0], ch:start-acc+1, code:b[2]};
+    if (!e && end < acc + b[1]) e = {name:b[0], ch:end-acc+1, code:b[2]};
+    acc += b[1];
+  }
+  var label = s.name === e.name ? s.name+' '+s.ch+'-'+e.ch+'장' : s.name+' '+s.ch+'장-'+e.name+' '+e.ch+'장';
+  return {label:label, url:'https://bible.bskorea.or.kr/bible/NKRV/'+s.code+'.'+s.ch};
+}
+async function api(body){
+  var res = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || '처리하지 못했어요.');
+  return data;
+}
+function login(){
+  if (!window.Kakao) return showError('카카오 로그인 도구를 불러오지 못했어요.');
+  if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
+  Kakao.Auth.authorize({redirectUri:redirectUri(), scope:'profile_nickname'});
+}
+function logout(){ localStorage.removeItem('mannabuBibleToken'); token=''; load(); }
+function showError(e){ document.getElementById('error').textContent = e.message || e; }
+async function bindName(){
+  try{
+    var name=document.getElementById('bindSelect').value;
+    state=await api({action:'bind',token:token,name:name}); render();
+  }catch(e){showError(e)}
+}
+async function toggleCheck(done){
+  try{
+    state=await api({action:done?'uncheck':'check',token:token}); render();
+  }catch(e){showError(e)}
+}
+function renderLogin(){
+  var el=document.getElementById('loginArea');
+  if (!state.me){
+    el.innerHTML='<p>본인 것만 체크할 수 있게 카카오로 로그인해주세요.</p><button class="kakao" onclick="login()">카카오로 로그인</button>';
+    return;
+  }
+  if (!state.me.name){
+    var names=[...new Set(state.members.map(function(m){return m.name}))];
+    el.innerHTML='<p><b>'+esc(state.me.nickname)+'</b>님, 처음 한 번만 본인 이름을 골라주세요.</p>'+
+      '<select id="bindSelect">'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select>'+
+      '<button class="primary" onclick="bindName()">내 이름으로 연결</button>';
+    return;
+  }
+  el.innerHTML='<p><b>'+esc(state.me.name)+'</b>님으로 로그인됐어요. 본인 것만 체크할 수 있어요.</p><button onclick="logout()">로그아웃</button>';
+}
+function render(){
+  document.getElementById('todayLabel').textContent = state.today;
+  renderLogin();
+  var unique=[]; var seen={};
+  state.members.forEach(function(m){ if(!seen[m.name]){seen[m.name]=1;unique.push(m);} });
+  var ranked=unique.slice().sort(function(a,b){return b.monthChapters-a.monthChapters || b.successPct-a.successPct || a.name.localeCompare(b.name,'ko')});
+  var ranks=[]; ranked.forEach(function(m,i){ ranks.push(i>0 && m.monthChapters===ranked[i-1].monthChapters ? ranks[i-1] : i+1); });
+  document.getElementById('rankDesc').innerHTML =
+    esc(state.monthLabel)+' · 이번 달 읽은 장 수 기준 · 5위까지만 보여줘요<br>막대와 %는 성공률(주 7일 기준, 읽어야 할 날 '+state.elapsedDays+'일 중 성공한 날)이에요';
+  document.getElementById('ranking').innerHTML = ranked.filter(function(m,i){return ranks[i]<=5}).map(function(m,i){
+    return '<div class="rank"><div class="badge">'+ranks[i]+'위'+(ranks[i]===1?'<span class="star">★</span>':'')+'</div>'+
+      '<div style="flex:1"><b>'+esc(m.name)+'</b> <span class="small">'+esc(m.team)+'</span><div class="bar"><i style="width:'+m.successPct+'%"></i></div></div>'+
+      '<div><b>'+m.monthChapters+'장</b><div class="small">성공률 '+m.successPct+'%</div></div></div>';
+  }).join('');
+  var teams=['전체','리더십','배식팀','세척팀','조리팀','청년팀','미배정'];
+  document.getElementById('teams').innerHTML=teams.map(function(t){
+    return '<button class="'+(teamFilter===t?'on':'')+'" onclick="teamFilter=\''+t+'\';render()">'+t+'</button>';
+  }).join('');
+  var list=state.members.filter(function(m){return teamFilter==='전체' ? !m.mirrored : m.team===teamFilter});
+  document.getElementById('countLabel').textContent='(총 '+list.length+'명)';
+  document.getElementById('members').innerHTML=list.map(function(m){
+    var r=rangeFor(m.chaptersRead);
+    var pct=(m.chaptersRead/1189*100).toFixed(1);
+    var mine=state.me && state.me.name===m.name && !m.mirrored;
+    var btn=m.todayDone
+      ? '<button class="done" '+(mine?'onclick="toggleCheck(true)"':'disabled')+'>오늘 완료</button>'
+      : '<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>5장 정독완료</button>';
+    return '<div class="member"><div style="flex:1"><button class="name" onclick="showBooks(\''+esc(m.name)+'\','+m.chaptersRead+')">'+esc(m.name)+'</button> <span class="small">'+esc(m.team)+'</span>'+
+      '<div class="meta">'+(m.todayDone?'오늘 완료 · ':'')+'성공률 '+m.successPct+'% ('+m.successDays+'/'+state.elapsedDays+'일)</div>'+
+      '<div class="meta">'+m.chaptersRead.toLocaleString()+'/1,189장 통독진행률 '+pct+'%</div><div class="bar"><i style="width:'+Math.max(pct,0.4)+'%"></i></div></div>'+
+      '<div class="actions"><a class="open" target="_blank" rel="noopener" href="'+r.url+'">성경열기 '+esc(r.label)+'</a>'+btn+'</div></div>';
+  }).join('');
+}
+function showBooks(name, read){
+  document.getElementById('bookTitle').textContent=name+'님 성경 66권 진도';
+  var acc=0;
+  document.getElementById('books').innerHTML=BOOKS.map(function(b){
+    var done=Math.max(0,Math.min(b[1],read-acc)); acc+=b[1];
+    var pct=Math.round(done/b[1]*100);
+    return '<div class="book '+(done>0&&done<b[1]?'current':'')+'"><b>'+b[0]+'</b><div class="small">'+done+'/'+b[1]+'장 · '+pct+'%</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  }).join('');
+  document.getElementById('bookDialog').showModal();
+}
+async function load(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var code=params.get('code');
+    if (code){
+      state=await api({action:'login',code:code,redirectUri:redirectUri()});
+      token=state.token; localStorage.setItem('mannabuBibleToken',token);
+      history.replaceState({},'',redirectUri());
+    } else {
+      state=await api({action:'state',token:token});
+    }
+    render();
+  }catch(e){
+    document.getElementById('loginArea').innerHTML='<button class="kakao" onclick="login()">카카오로 로그인</button>';
+    showError(e);
+  }
+}
+load();
+</script>
+</body>
+</html>
