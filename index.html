@@ -77,14 +77,22 @@
     padding: 10px 2px; border-radius: 12px;
     font-size: 12.5px; font-weight: 700; letter-spacing: -0.3px;
     background: #e9ece7; color: var(--muted);
-    border: 1px solid transparent; cursor: pointer;
+    border: 2.5px solid transparent; cursor: pointer;
     white-space: nowrap; min-height: 44px;
   }
+  /* 상단 4탭: 탭마다 다른 색 두툼한 테두리 (비활성·활성 모두 선명하게) */
+  #tabTalk { border-color: var(--talk); }
+  #tabProg { border-color: #d97706; }
+  #tabDone { border-color: var(--done); }
+  #tabRej  { border-color: var(--rej); }
   .tab.active {
-    background: var(--card); color: var(--accent);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    border-color: #d7dfd9;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
   }
+  #tabTalk.active { background: var(--talk-soft); color: var(--talk); box-shadow: 0 2px 8px rgba(47,90,168,0.22); }
+  #tabProg.active { background: var(--prog-soft); color: var(--prog); box-shadow: 0 2px 8px rgba(217,119,6,0.22); }
+  #tabDone.active { background: var(--done-soft); color: var(--done); box-shadow: 0 2px 8px rgba(21,128,61,0.22); }
+  #tabRej.active  { background: var(--rej-soft);  color: var(--rej);  box-shadow: 0 2px 8px rgba(158,42,59,0.22); }
 
   /* 리더십 명단 정적 텍스트 한 줄 (누르는 버튼 없음) */
   .who-line {
