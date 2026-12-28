@@ -145,12 +145,23 @@
   .badge.cat-urgent { background: var(--urgent); color: #fff; }
   .badge.cat-normal { background: var(--normal-soft); color: var(--normal); }
 
-  .meta-row { margin-top: 9px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .meta-row { margin-top: 9px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; row-gap: 5px; }
   .meta-row b { color: var(--ink); font-weight: 700; }
+  .creator-chip {
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    padding: 3px 8px; border-radius: 8px; min-height: 28px;
+    background: #f4f5f3; border: 1px solid #e4e7e2;
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .creator-chip .creator-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .creator-chip.empty { border-style: dashed; border-color: #c9cfc8; }
+  .creator-chip.empty .creator-name { color: #8a938d; font-weight: 600; }
+  .owner-label { white-space: nowrap; }
   .owner-pill {
     background: var(--accent-soft); color: var(--accent);
-    padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 12.5px;
+    padding: 4px 9px; border-radius: 8px; font-weight: 700; font-size: 12.5px;
     border: 1px solid transparent; cursor: pointer; min-height: 28px;
+    white-space: nowrap;
   }
   .owner-pill.unset {
     background: #f4f5f3; color: #8a938d; border: 1px dashed #c9cfc8; font-weight: 600;
@@ -276,6 +287,17 @@
   .cat-pick-btn.urgent.on { background: var(--urgent); border-color: var(--urgent); color: #fff; }
   .cat-pick-btn.normal.on { background: var(--accent-soft); border-color: #b9d0c6; color: var(--accent); }
 
+  /* 모달 안 등록자 선택 */
+  .creator-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .creator-pick-btn {
+    min-height: 40px; padding: 0 13px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #fff;
+    color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .creator-pick-btn:active { transform: scale(0.985); }
+  .creator-pick-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
   /* 토스트 */
   .toast {
     position: fixed; left: 50%; bottom: 22px;
@@ -329,6 +351,9 @@
 
     <label class="field-label" for="inTitle">안건 제목</label>
     <input class="field" id="inTitle" type="text" maxlength="200" placeholder="예: 만나부 미끄럼 방지 시트 붙이기" autocomplete="off" />
+
+    <span class="field-label">등록자</span>
+    <div class="creator-pick" id="modalCreator" role="group" aria-label="등록자 선택"></div>
 
     <label class="field-label" for="inOwner">담당자</label>
     <input class="field" id="inOwner" type="text" maxlength="60" placeholder="비워두면 미정 · 예: 홍욱 · 조인수" autocomplete="off" />
@@ -395,6 +420,7 @@
     tab: '진행중',
     busy: false,
     modalCat: '보통',
+    modalCreator: '',
     ownerEditId: '',
     delId: ''
   };
@@ -637,9 +663,14 @@
     head.appendChild(badges);
     card.appendChild(head);
 
-    // 담당자 · 날짜
+    // 등록자 · 담당자 · 날짜
     var meta = el('div', 'meta-row');
-    meta.appendChild(el('span', null, '담당자'));
+    var hasCreator = !!(item.creator && String(item.creator).replace(/\s/g, ''));
+    var creatorChip = el('span', 'creator-chip' + (hasCreator ? '' : ' empty'));
+    creatorChip.appendChild(el('span', 'creator-label', '등록자'));
+    creatorChip.appendChild(el('b', 'creator-name', hasCreator ? item.creator : '-'));
+    meta.appendChild(creatorChip);
+    meta.appendChild(el('span', 'owner-label', '담당자'));
     var ownerBtn = el('button', 'owner-pill' + (item.owner ? '' : ' unset'), item.owner ? item.owner : '미정 (눌러서 지정)');
     ownerBtn.type = 'button';
     ownerBtn.title = '담당자 지정/변경';
@@ -868,6 +899,25 @@
 
   /* ─────────── 안건 추가 모달 ─────────── */
 
+  function renderModalCreator() {
+    var box = $('modalCreator');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    for (var i = 0; i < state.names.length; i++) {
+      (function (name) {
+        var on = state.modalCreator === name;
+        var chip = el('button', 'creator-pick-btn' + (on ? ' on' : ''), name);
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+        chip.addEventListener('click', function () {
+          state.modalCreator = (state.modalCreator === name) ? '' : name;
+          renderModalCreator();
+        });
+        box.appendChild(chip);
+      })(state.names[i]);
+    }
+  }
+
   function setModalCat(cat) {
     state.modalCat = (cat === '긴급') ? '긴급' : '보통';
     var btns = $('modalCat').querySelectorAll('button');
@@ -882,6 +932,8 @@
     $('inOwner').value = '';
     $('modalErr').textContent = '';
     setModalCat('보통');
+    state.modalCreator = state.who || '';
+    renderModalCreator();
     $('modalBack').classList.add('show');
     document.body.classList.add('modal-open');
     setTimeout(function () { $('inTitle').focus(); }, 60);
@@ -908,7 +960,7 @@
     $('modalSubmit').disabled = true;
     $('modalCancel').disabled = true;
 
-    apiPost('addItem', { title: title, owner: owner, category: state.modalCat })
+    apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.modalCreator })
       .then(function () {
         state.busy = false;
         closeModal();
