@@ -645,8 +645,7 @@
     today: '',
     who: '',
     kakaoId: '',
-    tab: '',
-    tabPicked: false,
+    tab: '토의중',
     busy: false,
     modalCat: '보통',
     ownerEditId: '',
@@ -1326,16 +1325,7 @@
       if (Object.prototype.hasOwnProperty.call(state.expanded, k) && !keep[k]) delete state.expanded[k];
     }
     if (state.descEditId && !keep[state.descEditId]) { state.descEditId = ''; state.descDraft = ''; }
-    // 첫 진입 탭: 토의중 안건이 1건 이상이면 '토의중', 0건이면 '진행중' (빈 화면 방지).
-    // 한 번 정해진 뒤에는 사용자가 누른 탭 선택을 그대로 유지한다.
-    if (!state.tabPicked) {
-      var hasTalking = false;
-      for (var t = 0; t < state.items.length; t++) {
-        if (state.items[t].status === '토의중') { hasTalking = true; break; }
-      }
-      state.tab = hasTalking ? '토의중' : '진행중';
-      state.tabPicked = true;
-    }
+    // 첫 진입 탭은 항상 '토의중' (state.tab 초기값). 사용자가 누른 탭·상태 변경·등록 후 이동은 그대로 유지된다.
     renderTabs();
     renderWhoLine();
     renderList();
@@ -1404,7 +1394,6 @@
       .then(function () {
         state.busy = false;
         state.tab = status;
-        state.tabPicked = true;
         if (status === '토의중') toast('토의중으로 옮겼어요.');
         else if (status === '진행중') toast('진행중으로 옮겼어요.');
         else if (status === '완료') toast('완료로 옮겼어요.');
@@ -1812,7 +1801,6 @@
         if (data && data.id) state.expanded[data.id] = true;
         closeModal();
         state.tab = '토의중';
-        state.tabPicked = true;
         toast('새 안건을 등록했어요.');
         refresh(false);
       })
@@ -2070,25 +2058,21 @@
 
     $('tabTalk').addEventListener('click', function () {
       state.tab = '토의중';
-      state.tabPicked = true;
       renderTabs();
       renderList();
     });
     $('tabProg').addEventListener('click', function () {
       state.tab = '진행중';
-      state.tabPicked = true;
       renderTabs();
       renderList();
     });
     $('tabDone').addEventListener('click', function () {
       state.tab = '완료';
-      state.tabPicked = true;
       renderTabs();
       renderList();
     });
     $('tabRej').addEventListener('click', function () {
       state.tab = '부결';
-      state.tabPicked = true;
       renderTabs();
       renderList();
     });
