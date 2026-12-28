@@ -57,7 +57,7 @@
     position: sticky; top: 0; z-index: 10;
     box-shadow: 0 2px 10px rgba(20, 40, 32, 0.12);
   }
-  .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
   h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
   .sub { margin: 4px 0 0; font-size: 12.5px; color: rgba(255,255,255,0.82); }
   .add-btn {
@@ -307,7 +307,74 @@
     z-index: 60; max-width: 88vw; text-align: center;
   }
   .toast.show { opacity: 1; -webkit-transform: translateX(-50%) translateY(0); transform: translateX(-50%) translateY(0); }
+
+  /* ── 상단 헤더: + 안건 추가 바로 오른쪽에 같은 모양(연민트) 폰 바로가기 추가 알약 ── */
+  .hdr-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+  .quick-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    background: #cfe8dd; color: #184235;
+    border: none; border-radius: 999px;
+    padding: 8px 13px; font-size: 13px; font-weight: 700;
+    min-height: 36px; cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quick-btn .phone-ico { display: block; width: 13px; height: 13px; flex: none; }
+  .quick-btn:active { transform: scale(0.97); }
+  .quick-btn[hidden] { display: none; }
+
+  /* ── 카카오 로그인 시작 배너 ── */
+  .kakao-banner { padding: 10px 14px 0; }
+  .kakao-banner[hidden] { display: none; }
+  .kakao-start-btn {
+    width: 100%; min-height: 40px; border: 0; border-radius: 12px;
+    background: #FEE500; color: #191919; font-size: 13.5px; font-weight: 800;
+    letter-spacing: -0.2px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .kakao-start-btn:active { transform: scale(0.99); }
+  .kakao-start-btn .k-ico { font-size: 14px; line-height: 1; }
+  .kakao-modal-btn { width: 100%; margin-top: 12px; }
+  .link-lite {
+    display: block; width: 100%; margin-top: 10px; padding: 6px 0;
+    border: 0; background: transparent; color: #8f9892;
+    font-size: 11.5px; font-weight: 600; text-decoration: underline;
+    text-underline-offset: 2px; cursor: pointer;
+  }
+  .bind-nick { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .bind-nick b { color: var(--ink); }
+
+  /* 의견 줄: 오른쪽 끝 × 삭제 (같은 줄 우측) */
+  .op-item { display: flex; align-items: flex-start; gap: 4px; }
+  .op-text { flex: 1; min-width: 0; }
+  .op-del {
+    flex: none; border: 0; background: transparent; color: #b3b9b4;
+    font-size: 14px; line-height: 1; padding: 0 1px; margin-top: -1px;
+    min-width: 20px; min-height: 18px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .op-del:active { color: var(--oppose); }
+
+  /* 📲 바로가기 안내 모달 */
+  .guide-list { margin: 10px 0 0; padding: 0; list-style: none; }
+  .guide-list li { font-size: 12.5px; line-height: 1.55; color: var(--ink); padding: 5px 0; border-bottom: 1px solid #f0f2ef; word-break: keep-all; }
+  .guide-list li:last-child { border-bottom: 0; }
+  .copy-url-btn {
+    width: 100%; margin-top: 10px; min-height: 40px; border-radius: 11px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--accent);
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+
+  /* 360px 좁은 화면: 제목 줄 아래에 [버튼 2개]가 오른쪽 정렬로 내려가 깔끔하게 유지 */
+  @media (max-width: 400px) {
+    header { padding: 16px 14px 14px; }
+    .hdr-top { gap: 8px 8px; }
+    h1 { font-size: 18px; letter-spacing: -0.4px; }
+    .sub { font-size: 11.5px; }
+    .hdr-actions { width: 100%; justify-content: flex-end; }
+  }
 </style>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj" crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="wrap">
@@ -317,9 +384,16 @@
         <h1>만나부 리더십 안건 보드</h1>
         <p class="sub">완료 전까지 모든 안건이 이 한 화면에 남아요</p>
       </div>
-      <button class="add-btn" id="addBtn" type="button">+ 안건 추가</button>
+      <div class="hdr-actions">
+        <button class="add-btn" id="addBtn" type="button">+ 안건 추가</button>
+        <button class="quick-btn" id="quickBtn" type="button" title="폰 바로가기 추가" aria-label="폰 바로가기 추가"><svg class="phone-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.4"></rect><path d="M12 7.5v5.5"></path><path d="M9.6 10.8 12 13.2l2.4-2.4"></path></svg>폰 바로가기 추가</button>
+      </div>
     </div>
   </header>
+
+  <div class="kakao-banner" id="kakaoBanner">
+    <button class="kakao-start-btn" id="kakaoStartBtn" type="button"><span class="k-ico">💬</span> 카카오로 1초 시작</button>
+  </div>
 
   <div class="tabs">
     <button class="tab active" id="tabProg" type="button">진행중</button>
@@ -409,6 +483,53 @@
   </div>
 </div>
 
+<!-- 카카오 로그인 안내 모달 -->
+<div class="modal-back" id="loginModalBack" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+  <div class="modal">
+    <h2 id="loginModalTitle">카카오로 1초 시작</h2>
+    <p class="hint">투표·의견·안건 추가는 본인 확인 후 기록돼요.<br>카카오톡으로 1초 만에 시작해 보세요.</p>
+    <button class="kakao-start-btn kakao-modal-btn" id="loginKakaoBtn" type="button"><span class="k-ico">💬</span> 카카오로 1초 시작</button>
+    <button class="link-lite" id="loginPickNameBtn" type="button">이름으로 직접 선택</button>
+    <button class="m-btn name-close" id="loginCancel" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 카카오 최초 매칭 모달 -->
+<div class="modal-back" id="bindModalBack" role="dialog" aria-modal="true" aria-labelledby="bindModalTitle">
+  <div class="modal">
+    <h2 id="bindModalTitle">처음 한 번만 본인 이름을 연결해 주세요</h2>
+    <p class="hint" id="bindModalHint">한 번만 고르면 이 카카오 계정에 저장되어, 다음부터는 자동으로 인식돼요.</p>
+    <p class="bind-nick" id="bindNick"></p>
+    <div class="name-pick" id="bindPick" role="group" aria-label="본인 이름 선택"></div>
+    <button class="m-btn name-close" id="bindCancel" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 의견 삭제 확인 모달 -->
+<div class="modal-back" id="opDelModalBack" role="dialog" aria-modal="true" aria-labelledby="opDelModalHead">
+  <div class="modal">
+    <h2 id="opDelModalHead">의견을 삭제할까요?</h2>
+    <p class="del-target" id="opDelModalTarget"></p>
+    <p class="hint">삭제한 의견은 되돌릴 수 없어요.</p>
+    <div class="modal-err" id="opDelModalErr"></div>
+    <div class="modal-actions">
+      <button class="m-btn" id="opDelCancel" type="button">취소</button>
+      <button class="m-btn danger" id="opDelConfirm" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📲 홈 화면 바로가기 안내 모달 -->
+<div class="modal-back" id="guideModalBack" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+  <div class="modal">
+    <h2 id="guideModalTitle">📲 폰 바로가기 추가</h2>
+    <p class="hint" id="guideModalHint">아래 방법으로 추가하면 앱처럼 한 번에 열려요.</p>
+    <ul class="guide-list" id="guideList"></ul>
+    <button class="copy-url-btn" id="copyUrlBtn" type="button">주소 복사</button>
+    <button class="m-btn name-close" id="guideClose" type="button">닫기</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -417,6 +538,10 @@
 
   var STORAGE_KEY = 'manabu_leader_board_who_v1';
   var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자'];
+
+  /* 카카오 로그인 — JavaScript 키는 공개용 키. REST API 키·Client Secret은 서버(스크립트 속성)에만 */
+  var KAKAO_JS_KEY = 'a2d1984ff6d9e6c6794f9b8c66883c49';
+  var KAKAO_REDIRECT_URI = 'https://hook1720-tech.github.io/manabu-board/';
 
   /* Google Apps Script JSON API 주소 (배포된 웹앱 /exec, 기존 배포 그대로) */
   var API_URL = 'https://script.google.com/macros/s/AKfycbxr-WyvA5eCsGcf95Uf-NL2s7cHJAdvrsXeCUtCNzL26eQZqy9SBclG5tWnw9LBiI_p/exec';
@@ -432,7 +557,12 @@
     ownerEditId: '',
     delId: '',
     expanded: {},
-    nameAfter: null
+    nameAfter: null,
+    loginAfter: null,
+    kakaoPending: null,
+    kakaoBusy: false,
+    opDel: null,
+    deferredPrompt: null
   };
 
   var toastTimer = null;
@@ -480,6 +610,36 @@
     }
     return trimStr(raw);
   }
+
+  /** 일반 쿼리 파라미터 읽기 (?code= 등) */
+  function readParam(name) {
+    var raw = '';
+    try {
+      raw = new URLSearchParams(window.location.search || '').get(name) || '';
+    } catch (e) {
+      var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search || '');
+      if (m) { try { raw = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e2) { raw = ''; } }
+    }
+    return trimStr(raw);
+  }
+
+  /** 카카오 로그인 콜백으로 붙은 ?code=·?error= 를 주소에서 지운다 */
+  function stripUrlParams() {
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) { /* 주소 정리 불가한 환경은 그냥 넘어감 */ }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    try { ev.preventDefault(); } catch (e) {}
+    state.deferredPrompt = ev;
+  });
+  window.addEventListener('appinstalled', function () {
+    state.deferredPrompt = null;
+    toast('홈 화면에 추가했어요.');
+  });
 
   function leaderNames() {
     return (state.names && state.names.length) ? state.names : LEADERS_FALLBACK;
@@ -586,6 +746,8 @@
       meBtn.classList.toggle('unset', !state.who);
       meBtn.setAttribute('aria-label', state.who ? ('접속 이름 변경 (현재 ' + state.who + ')') : '본인 이름 선택');
     }
+    var banner = $('kakaoBanner');
+    if (banner) banner.hidden = !!state.who;
   }
 
   function setListMessage(title, detail) {
@@ -809,9 +971,22 @@
       for (var k = 0; k < ops.length; k++) {
         var op = ops[k];
         var line = el('div', 'op-item');
-        line.appendChild(el('b', null, op.name));
-        line.appendChild(document.createTextNode(op.text));
-        if (op.time) line.appendChild(el('span', 'op-time', shortTime(op.time)));
+        var opText = el('span', 'op-text');
+        opText.appendChild(el('b', null, op.name));
+        opText.appendChild(document.createTextNode(op.text));
+        if (op.time) opText.appendChild(el('span', 'op-time', shortTime(op.time)));
+        line.appendChild(opText);
+        var opDelBtn = el('button', 'op-del', '×');
+        opDelBtn.type = 'button';
+        opDelBtn.setAttribute('aria-label', '의견 삭제');
+        opDelBtn.title = '의견 삭제';
+        (function (opSnap) {
+          opDelBtn.addEventListener('click', function (ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            openOpDeleteModal(item.id, opSnap);
+          });
+        })(op);
+        line.appendChild(opDelBtn);
         box.appendChild(line);
       }
     }
@@ -1015,9 +1190,7 @@
   function closeNameModal() {
     $('nameModalBack').classList.remove('show');
     state.nameAfter = null;
-    if (!$('modalBack').classList.contains('show') && !$('ownerModalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) {
-      document.body.classList.remove('modal-open');
-    }
+    syncModalOpen();
   }
 
   function chooseName(name) {
@@ -1030,12 +1203,201 @@
     renderList();
     toast('접속 이름: ' + name);
     if (after) setTimeout(after, 0);
+    if (state.loginAfter) { var afterL = state.loginAfter; state.loginAfter = null; setTimeout(afterL, 0); }
   }
 
-  /** 이름이 없으면 이름 선택 모달을 띄우고, 고른 뒤 이어서 실행한다. */
+  /** 이름이 없으면 카카오 로그인 안내 모달을 띄우고, 로그인된 뒤 이어서 실행한다. */
   function ensureWho(after) {
     if (state.who) { after(); return; }
-    openNameModal(after);
+    state.loginAfter = (typeof after === 'function') ? after : null;
+    openLoginModal();
+  }
+
+  /* ─────────── 카카오 로그인 (1초 시작 · 최초 1회 이름 연결) ─────────── */
+
+  function anyModalOpen() {
+    var ids = ['modalBack', 'nameModalBack', 'ownerModalBack', 'delModalBack', 'loginModalBack', 'bindModalBack', 'opDelModalBack', 'guideModalBack'];
+    for (var i = 0; i < ids.length; i++) {
+      if ($(ids[i]) && $(ids[i]).classList.contains('show')) return true;
+    }
+    return false;
+  }
+
+  function syncModalOpen() {
+    if (anyModalOpen()) document.body.classList.add('modal-open');
+    else document.body.classList.remove('modal-open');
+  }
+
+  function openLoginModal() {
+    $('loginModalBack').classList.add('show');
+    syncModalOpen();
+  }
+
+  function closeLoginModal() {
+    $('loginModalBack').classList.remove('show');
+    state.loginAfter = null;
+    syncModalOpen();
+  }
+
+  function kakaoSdkReady() {
+    return !!(window.Kakao && typeof window.Kakao.init === 'function' && typeof window.Kakao.isInitialized === 'function');
+  }
+
+  /** [카카오로 1초 시작] — Kakao SDK(JavaScript 키)로 카카오 로그인 화면으로 보낸다 */
+  function startKakaoLogin() {
+    if (!KAKAO_JS_KEY) { toast('카카오 로그인 설정이 준비되지 않았어요.'); return; }
+    if (!kakaoSdkReady()) { toast('카카오 로그인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+    try {
+      if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+      if (!window.Kakao.Auth || typeof window.Kakao.Auth.authorize !== 'function') {
+        toast('카카오 로그인을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      window.Kakao.Auth.authorize({ redirectUri: KAKAO_REDIRECT_URI });
+    } catch (e) {
+      toast('카카오 로그인을 시작하지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  function renderBindPick() {
+    var box = $('bindPick');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var names = leaderNames();
+    for (var i = 0; i < names.length; i++) {
+      (function (name) {
+        var btn = el('button', 'name-pick-btn', name);
+        btn.type = 'button';
+        btn.addEventListener('click', function () { chooseBind(name); });
+        box.appendChild(btn);
+      })(names[i]);
+    }
+  }
+
+  /** 카톡 닉네임으로 자동 매칭이 안 될 때만 — 최초 1회 본인 이름 연결 모달 */
+  function openBindModal(kakaoId, nickname) {
+    state.kakaoPending = { kakaoId: String(kakaoId || ''), nickname: String(nickname || '') };
+    var p = $('bindNick');
+    while (p.firstChild) p.removeChild(p.firstChild);
+    if (nickname) {
+      p.appendChild(document.createTextNode('카톡 닉네임: '));
+      p.appendChild(el('b', null, nickname));
+    } else {
+      p.appendChild(document.createTextNode('카카오 계정으로 로그인했어요.'));
+    }
+    renderBindPick();
+    $('bindModalBack').classList.add('show');
+    syncModalOpen();
+  }
+
+  function closeBindModal() {
+    state.kakaoPending = null;
+    $('bindModalBack').classList.remove('show');
+    syncModalOpen();
+  }
+
+  /* ─────────── 의견 삭제 모달 ─────────── */
+
+  function openOpDeleteModal(itemId, op) {
+    state.opDel = {
+      itemId: itemId,
+      author: (op && op.name) ? String(op.name) : '',
+      text: (op && op.text) ? String(op.text) : '',
+      time: (op && op.time) ? String(op.time) : ''
+    };
+    $('opDelModalTarget').textContent = (state.opDel.author ? state.opDel.author + ': ' : '') + state.opDel.text;
+    $('opDelModalErr').textContent = '';
+    $('opDelModalBack').classList.add('show');
+    syncModalOpen();
+  }
+
+  function closeOpDeleteModal() {
+    state.opDel = null;
+    $('opDelModalBack').classList.remove('show');
+    syncModalOpen();
+    $('opDelConfirm').disabled = false;
+    $('opDelCancel').disabled = false;
+  }
+
+  /* ─────────── 📲 홈 화면 바로가기 ─────────── */
+
+  function isStandaloneApp() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function openGuideModal() {
+    var ua = navigator.userAgent || '';
+    var steps = [];
+    var hint = '아래 방법으로 추가하면 앱처럼 홈 화면에서 한 번에 열려요.';
+    if (/KAKAOTALK/i.test(ua)) {
+      hint = '카카오톡 안에서 열려 있어요. 카톡에서는 바로 추가가 안 돼서 다른 브라우저로 열어 추가해요.';
+      steps = ['오른쪽 위(또는 아래) ⋮ → 다른 브라우저로 열기 → 홈 화면에 추가'];
+    } else if (/SamsungBrowser/i.test(ua)) {
+      steps = ['하단 ≡ → 현재 페이지 추가 → 홈 화면'];
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      steps = ['하단 공유(□↑) → 홈 화면에 추가'];
+    } else if (/Android/i.test(ua)) {
+      steps = ['브라우저 메뉴 ⋮ → 홈 화면에 추가 (또는 앱 설치)'];
+    } else {
+      steps = ['주소창 오른쪽 앱 설치 아이콘', '또는 ⋮ → 앱 → 이 사이트를 앱으로 설치'];
+    }
+    var list = $('guideList');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    for (var i = 0; i < steps.length; i++) list.appendChild(el('li', null, steps[i]));
+    $('guideModalHint').textContent = hint;
+    $('guideModalBack').classList.add('show');
+    syncModalOpen();
+  }
+
+  function closeGuideModal() {
+    $('guideModalBack').classList.remove('show');
+    syncModalOpen();
+  }
+
+  function copyBoardLink() {
+    var url = KAKAO_REDIRECT_URI;
+    var okMsg = function () { toast('주소를 복사했어요.'); };
+    var failMsg = function () { toast('주소: ' + url); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(okMsg).catch(function () {
+          if (legacyCopyText(url)) okMsg(); else failMsg();
+        });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    if (legacyCopyText(url)) okMsg(); else failMsg();
+  }
+
+  function setupQuickAdd() {
+    var btn = $('quickBtn');
+    if (!btn) return;
+    if (isStandaloneApp()) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var dp = state.deferredPrompt;
+      if (dp && typeof dp.prompt === 'function') {
+        state.deferredPrompt = null;
+        try { dp.prompt(); return; } catch (e) { /* 안내 모달로 이어 감 */ }
+      }
+      openGuideModal();
+    });
   }
 
   /* ─────────── 안건 추가 모달 ─────────── */
@@ -1067,7 +1429,7 @@
 
   function closeModal() {
     $('modalBack').classList.remove('show');
-    if (!$('ownerModalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    syncModalOpen();
     $('modalSubmit').disabled = false;
     $('modalCancel').disabled = false;
   }
@@ -1119,7 +1481,7 @@
 
   function closeOwnerModal() {
     $('ownerModalBack').classList.remove('show');
-    if (!$('modalBack').classList.contains('show') && !$('delModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    syncModalOpen();
     $('ownerSave').disabled = false;
     $('ownerCancel').disabled = false;
   }
@@ -1161,7 +1523,7 @@
   function closeDeleteModal() {
     state.delId = '';
     $('delModalBack').classList.remove('show');
-    if (!$('modalBack').classList.contains('show') && !$('ownerModalBack').classList.contains('show')) document.body.classList.remove('modal-open');
+    syncModalOpen();
     $('delConfirm').disabled = false;
     $('delCancel').disabled = false;
   }
@@ -1188,21 +1550,112 @@
       });
   }
 
+
+  /* ─────────── 카카오 콜백 · 최초 연결 · 의견 삭제 실행 (GitHub Pages: fetch API) ─────────── */
+
+  function handleKakaoCallback() {
+    var code = readParam('code');
+    var err = readParam('error');
+    if (!code && !err) return false;
+    if (err) {
+      stripUrlParams();
+      toast(err === 'access_denied' ? '카카오 로그인을 취소했어요.' : '카카오 로그인에 실패했어요.');
+      return false;
+    }
+    stripUrlParams();
+    setLoadingMessage();
+    apiPost('kakaoLogin', { code: code, redirectUri: KAKAO_REDIRECT_URI })
+      .then(function (data) {
+        if (data && data.who && isLeaderName(data.who)) {
+          state.who = data.who;
+          saveWho(data.who);
+          renderWhoLine();
+          toast('카카오 로그인 완료 · ' + data.who);
+          if (state.loginAfter) { var after = state.loginAfter; state.loginAfter = null; setTimeout(after, 0); }
+          refresh(false);
+        } else if (data && data.needBind) {
+          openBindModal(data.kakaoId, data.nickname);
+          refresh(false);
+        } else {
+          toast('카카오 로그인 정보를 확인하지 못했어요.');
+          refresh(true);
+        }
+      })
+      .catch(function (e) {
+        toast((e && e.message) ? e.message : '카카오 로그인에 실패했어요.');
+        refresh(true);
+      });
+    return true;
+  }
+
+  function chooseBind(name) {
+    if (state.kakaoBusy || !state.kakaoPending) return;
+    if (!isLeaderName(name)) return;
+    state.kakaoBusy = true;
+    apiPost('bindKakao', { kakaoId: state.kakaoPending.kakaoId, nickname: state.kakaoPending.nickname, who: name })
+      .then(function (data) {
+        state.kakaoBusy = false;
+        state.who = (data && data.who) ? data.who : name;
+        saveWho(state.who);
+        closeBindModal();
+        renderWhoLine();
+        toast('연결 완료 · ' + state.who);
+        if (state.loginAfter) { var after = state.loginAfter; state.loginAfter = null; setTimeout(after, 0); }
+        refresh(false);
+      })
+      .catch(function (e) {
+        state.kakaoBusy = false;
+        toast((e && e.message) ? e.message : '연결하지 못했어요. 다시 시도해 주세요.');
+      });
+  }
+
+  function submitOpDelete() {
+    if (state.busy || !state.opDel) return;
+    state.busy = true;
+    $('opDelConfirm').disabled = true;
+    $('opDelCancel').disabled = true;
+    apiPost('deleteOpinion', {
+      itemId: state.opDel.itemId,
+      author: state.opDel.author,
+      text: state.opDel.text,
+      time: state.opDel.time
+    })
+      .then(function (data) {
+        state.busy = false;
+        closeOpDeleteModal();
+        if (data && data.items) applyBoardData(data);
+        else refresh(false);
+        toast('의견을 삭제했어요');
+      })
+      .catch(function (err) {
+        state.busy = false;
+        $('opDelConfirm').disabled = false;
+        $('opDelCancel').disabled = false;
+        $('opDelModalErr').textContent = (err && err.message) ? err.message : '삭제하지 못했어요. 다시 시도해 주세요.';
+      });
+  }
+
   /* ─────────── 시작 ─────────── */
 
+
   function init() {
-    // ① 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
-    // ② 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
-    // ③ 둘 다 없으면 → 투표·의견·안건 추가를 처음 누를 때 한 번만 이름을 묻는다
-    var meParam = readMeParam();
-    if (isLeaderName(meParam)) {
-      state.who = meParam;
-      saveWho(meParam);
-    } else {
-      var stored = loadWho();
-      state.who = isLeaderName(stored) ? stored : '';
+    // ① 카카오 로그인 콜백(?code=) → 자동 처리 (최우선, handleKakaoCallback에서 이어 감)
+    // ② 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
+    // ③ 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
+    // ④ 아무것도 없으면 → 투표·의견·안건 추가를 누를 때 [카카오로 1초 시작] 안내
+    var hasKakaoCallback = !!(readParam('code') || readParam('error'));
+    if (!hasKakaoCallback) {
+      var meParam = readMeParam();
+      if (isLeaderName(meParam)) {
+        state.who = meParam;
+        saveWho(meParam);
+      } else {
+        var stored = loadWho();
+        state.who = isLeaderName(stored) ? stored : '';
+      }
     }
     renderWhoLine();
+    setupQuickAdd();
 
     $('tabProg').addEventListener('click', function () {
       state.tab = '진행중';
@@ -1221,7 +1674,36 @@
     });
     $('addBtn').addEventListener('click', openModal);
     $('toggleAllBtn').addEventListener('click', toggleAllVisible);
-    $('whoMe').addEventListener('click', function () { openNameModal(null); });
+    $('whoMe').addEventListener('click', function () {
+      state.loginAfter = null;
+      openLoginModal();
+    });
+    $('kakaoStartBtn').addEventListener('click', startKakaoLogin);
+    $('loginKakaoBtn').addEventListener('click', startKakaoLogin);
+    $('loginPickNameBtn').addEventListener('click', function () {
+      var after = state.loginAfter;
+      state.loginAfter = null;
+      $('loginModalBack').classList.remove('show');
+      openNameModal(after);
+    });
+    $('loginCancel').addEventListener('click', closeLoginModal);
+    $('loginModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('loginModalBack')) closeLoginModal();
+    });
+    $('bindCancel').addEventListener('click', closeBindModal);
+    $('bindModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('bindModalBack')) closeBindModal();
+    });
+    $('opDelCancel').addEventListener('click', closeOpDeleteModal);
+    $('opDelConfirm').addEventListener('click', submitOpDelete);
+    $('opDelModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('opDelModalBack')) closeOpDeleteModal();
+    });
+    $('guideClose').addEventListener('click', closeGuideModal);
+    $('guideModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('guideModalBack')) closeGuideModal();
+    });
+    $('copyUrlBtn').addEventListener('click', copyBoardLink);
     $('nameCancel').addEventListener('click', closeNameModal);
     $('nameModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('nameModalBack')) closeNameModal();
@@ -1269,6 +1751,10 @@
         closeOwnerModal();
         closeDeleteModal();
         closeNameModal();
+        closeLoginModal();
+        closeBindModal();
+        closeOpDeleteModal();
+        closeGuideModal();
       }
     });
 
@@ -1277,6 +1763,7 @@
       setListMessage('구글 시트에 연결되지 않았어요', '인터넷에 연결된 브라우저에서 열어 주세요.');
       return;
     }
+    if (handleKakaoCallback()) return;
     refresh(true);
   }
 
