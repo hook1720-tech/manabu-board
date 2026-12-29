@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>만나부 1년이면 성경일독! 챌린지</title>
-  <meta property="og:title" content="만나부 1년이면 성경일독! 챌린지">
-  <meta property="og:description" content="하루 5장 · 주 7일 · 말씀을 매일매일 읽는 습관">
-  <meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/bible-og.jpg">
-  <meta property="og:url" content="https://hook1720-tech.github.io/manabu-board/bible.html">
+<meta property="og:title" content="만나부 1년이면 성경일독! 챌린지">
+<meta property="og:description" content="하루 4장 · 주 7일 · 말씀을 매일매일 읽는 습관">
+<meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/bible-og.jpg">
+<meta property="og:url" content="https://hook1720-tech.github.io/manabu-board/bible.html">
+
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -125,9 +126,9 @@
     <div class="today-line" id="todayLine"></div>
     <div class="bar" style="margin-top:8px"><i id="todayBar" style="width:0%"></i></div>
     <div class="guide">
-      <p>말씀을 매일 읽는 습관을 위해 하루에 5장씩 읽어요.</p>
-      <p>하루에 5장씩만 읽을 수 있고 그 이상은 체크가 안 됩니다.</p>
-      <p>5장을 다 읽은 뒤 자기 이름 옆 '5장 정독완료' 버튼을 한 번 누르면 5장이 한 번에 체크돼요.</p>
+      <p>말씀을 매일 읽는 습관을 위해 하루에 4장씩 읽어요.</p>
+      <p>하루에 4장씩만 읽을 수 있고 그 이상은 체크가 안 됩니다.</p>
+      <p>4장을 다 읽은 뒤 자기 이름 옆 '4장 정독완료' 버튼을 한 번 누르면 4장이 한 번에 체크돼요.</p>
       <p>창세기부터 순서대로 읽어요. 2027년 1월 1일에 시작해 매일 읽으면 8월 26일에 일독을 마쳐요.</p>
     </div>
     <div class="guide guide2">
@@ -164,7 +165,7 @@
     <div class="stats-body" id="statsBody">
       <h3>월별 통계</h3>
       <div id="statsRows"></div>
-      <p class="stat-note">성경 66권은 모두 1,189장이에요. 2027년 1월 1일에 시작해 매일 5장씩 읽으면 8월 26일에 일독을 마쳐요. 하루 최대 5장까지만 체크되고, 장 수는 지금까지 누적해서 읽은 장 수예요.</p>
+      <p class="stat-note">성경 66권은 모두 1,189장이에요. 2027년 1월 1일에 시작해 매일 4장씩 읽으면 10월 25일에 일독을 마쳐요. 하루 최대 4장까지만 체크되고, 장 수는 지금까지 누적해서 읽은 장 수예요.</p>
     </div>
   </section>
 </div>
@@ -209,7 +210,7 @@ var token = localStorage.getItem('mannabuBibleToken') || '';
 function redirectUri(){ return location.origin + location.pathname; }
 function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
 function rangeFor(read){
-  var start = Math.min(read, 1188), end = Math.min(start + 4, 1188), acc = 0, s = null, e = null;
+  var start = Math.min(read, 1188), end = Math.min(start + 3, 1188), acc = 0, s = null, e = null;
   for (var i=0;i<BOOKS.length;i++){
     var b=BOOKS[i];
     if (!s && start < acc + b[1]) s = {name:b[0], ch:start-acc+1, code:b[2]};
@@ -253,7 +254,7 @@ async function bindName(){
 async function toggleCheck(done){
   try{
     state=await api({action:done?'uncheck':'check',token:token}); render();
-    showToast(done ? '오늘 체크를 취소했어요.' : '오늘 5장 정독완료로 체크했어요.');
+    showToast(done ? '오늘 체크를 취소했어요.' : '오늘 4장 정독완료로 체크했어요.');
   }catch(e){showError(e)}
 }
 function renderLogin(){
@@ -279,12 +280,12 @@ function render(){
   var unique=[]; var seen={};
   state.members.forEach(function(m){ if(!seen[m.name]){seen[m.name]=1;unique.push(m);} });
   var doneCount=unique.filter(function(m){return m.todayDone}).length;
-  var goal=unique.length*5;
+  var goal=unique.length*4;
   document.getElementById('todayLine').innerHTML =
-    '오늘 5장 정독완료 <b>'+doneCount+'</b> <span class="dim">/ '+unique.length+'명 · 오늘 총 '+(doneCount*5)+'/'+goal+'장</span>'+
+    '오늘 4장 정독완료 <b>'+doneCount+'</b> <span class="dim">/ '+unique.length+'명 · 오늘 총 '+(doneCount*4)+'/'+goal+'장</span>'+
     (doneCount===unique.length && unique.length ? ' <span class="amber-bold">전원 완료! 수고 많으셨어요</span>' : '');
   document.getElementById('todayBar').style.width = (unique.length ? doneCount/unique.length*100 : 0)+'%';
-  document.getElementById('todayCount').textContent = '오늘 5장 정독완료 '+doneCount+'/'+unique.length+'명';
+  document.getElementById('todayCount').textContent = '오늘 4장 정독완료 '+doneCount+'/'+unique.length+'명';
 
   var ranked=unique.slice().sort(function(a,b){return b.monthChapters-a.monthChapters || b.successPct-a.successPct || a.name.localeCompare(b.name,'ko')});
   var ranks=[]; ranked.forEach(function(m,i){ ranks.push(i>0 && m.monthChapters===ranked[i-1].monthChapters ? ranks[i-1] : i+1); });
@@ -315,9 +316,9 @@ function render(){
     var mine=state.me && state.me.name===m.name && !m.mirrored;
     var action;
     if (m.todayDone){
-      action='<span class="done">5장 정독완료 ✓</span>'+(mine?'<button class="cancel" onclick="toggleCheck(true)">잘못 눌렀으면 취소</button>':'');
+      action='<span class="done">4장 정독완료 ✓</span>'+(mine?'<button class="cancel" onclick="toggleCheck(true)">잘못 눌렀으면 취소</button>':'');
     } else {
-      action='<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>5장 정독완료</button>';
+      action='<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>4장 정독완료</button>';
     }
     return '<div class="member"><div class="member-top"><div class="member-left">'+
       '<div class="name-row"><button class="name" onclick="showBooks(\''+esc(m.name)+'\','+m.chaptersRead+')">'+esc(m.name)+'</button>'+
