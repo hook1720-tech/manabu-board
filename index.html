@@ -419,32 +419,35 @@
     font-size: 13px; font-weight: 800; cursor: pointer;
   }
 
-  /* 🔗 공유하기 모달 */
-  .share-url {
-    margin-top: 10px; padding: 10px 12px; border-radius: 11px;
-    background: #f8f9f7; border: 1px solid #ebeee9;
-    font-size: 12.5px; font-weight: 700; color: var(--ink);
-    word-break: break-all; line-height: 1.4;
-  }
-  .share-sum {
-    margin-top: 8px; padding: 8px 11px; border-radius: 10px;
-    background: var(--talk-soft); border: 1px solid #d7e3fb;
-    font-size: 12.5px; font-weight: 800; color: var(--talk);
-    text-align: center; letter-spacing: -0.2px; line-height: 1.4;
-  }
-  .share-kakao-btn, .share-copy-btn, .share-other-btn {
-    width: 100%; margin-top: 8px; min-height: 46px; border-radius: 12px;
-    font-size: 14.5px; font-weight: 800; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 5px;
+  /* 🔗 공유하기 모달 (v14 초슬림 — 링크 박스 + 카톡 버튼 2개만) */
+  .share-modal { padding-bottom: 20px; }
+  .share-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .share-head h2 { margin: 0; }
+  .share-x {
+    flex: none; width: 32px; height: 32px; margin: -4px -6px -4px 0; padding: 0;
+    border: 0; border-radius: 50%; background: #f1f3f0; color: #66706a;
+    font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
     -webkit-tap-highlight-color: transparent;
   }
-  .share-kakao-btn { background: #FEE500; color: #191919; border: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .share-x:active { background: #e4e7e2; }
+  .share-url {
+    display: block; width: 100%; margin-top: 12px; padding: 11px 12px; border-radius: 11px;
+    background: #f8f9f7; border: 1px solid #ebeee9; text-align: left;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink);
+    word-break: break-all; line-height: 1.4; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-url:active { background: #eef1ec; }
+  .share-kakao-btn {
+    width: 100%; margin-top: 8px; min-height: 48px; border-radius: 12px;
+    font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    -webkit-tap-highlight-color: transparent;
+    background: #FEE500; color: #191919; border: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
   .share-kakao-btn .k-ico { font-size: 15px; line-height: 1; }
-  .share-copy-btn { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
-  .share-other-btn { background: var(--accent); color: #fff; border: 1.5px solid var(--accent); }
-  .share-other-btn[hidden] { display: none; }
-  .share-kakao-btn:active, .share-copy-btn:active, .share-other-btn:active { transform: scale(0.99); }
-  .share-close { margin-top: 8px; }
+  .share-kakao-btn:active { transform: scale(0.99); }
 
   .chrome-open-btn {
     display: block; width: 100%; margin-top: 10px; min-height: 44px;
@@ -677,17 +680,15 @@
   </div>
 </div>
 
-<!-- 🔗 공유하기 모달 -->
+<!-- 🔗 공유하기 모달 (v14 초슬림: 링크 박스 + 카톡 버튼 2개만) -->
 <div class="modal-back" id="shareModalBack" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-  <div class="modal">
-    <h2 id="shareModalTitle">🔗 안건 보드 공유하기</h2>
-    <p class="hint">아래 링크를 리더십방에 보내면 함께 확인하고 찬반·의견을 남길 수 있어요.</p>
-    <div class="share-url" id="shareUrlBox">https://hook1720-tech.github.io/manabu-board/</div>
-    <div class="share-sum" id="shareSummary">토의중 0건 · 진행중 0건 · 완료 0건</div>
+  <div class="modal share-modal">
+    <div class="share-head">
+      <h2 id="shareModalTitle">🔗 안건 보드 공유하기</h2>
+      <button class="share-x" id="shareClose" type="button" aria-label="닫기" title="닫기">×</button>
+    </div>
+    <button class="share-url" id="shareUrlBox" type="button" title="눌러서 링크 복사" aria-label="공유 링크 복사">https://hook1720-tech.github.io/manabu-board/</button>
     <button class="share-kakao-btn" id="shareKakaoBtn" type="button"><span class="k-ico">💬</span> 카톡으로 큰 카드 공유</button>
-    <button class="share-copy-btn" id="shareCopyBtn" type="button">링크 복사</button>
-    <button class="share-other-btn" id="shareOtherBtn" type="button" hidden>다른 앱으로 공유</button>
-    <button class="m-btn name-close share-close" id="shareClose" type="button">닫기</button>
   </div>
 </div>
 
@@ -2118,9 +2119,6 @@
 
   function openShareModal() {
     $('shareUrlBox').textContent = BOARD_URL;
-    $('shareSummary').textContent = shareSummaryText();
-    var other = $('shareOtherBtn');
-    if (other) other.hidden = !(navigator.share && typeof navigator.share === 'function');
     $('shareModalBack').classList.add('show');
     syncModalOpen();
   }
@@ -2172,30 +2170,21 @@
     }
   }
 
-  /** [다른 앱으로 공유] — navigator.share 지원 환경에서만 노출 */
-  function shareOtherApp() {
-    if (!(navigator.share && typeof navigator.share === 'function')) return;
-    try {
-      var p = navigator.share({
-        title: '만나부 리더십 안건 보드',
-        text: shareSummaryText() + '\n함께 확인하고 찬반·의견을 남겨 주세요.',
-        url: BOARD_URL
-      });
-      if (p && typeof p.catch === 'function') {
-        p.catch(function (e) { if (!e || e.name !== 'AbortError') toast('공유하지 못했어요.'); });
-      }
-    } catch (e) { toast('공유하지 못했어요.'); }
-  }
-
   /* ─────────── 시작 ─────────── */
 
 
   function registerServiceWorker() {
     // 최소 Service Worker 등록(네트워크 우선 · 캐시 없음) — 홈 화면 설치 조건 충족용
+    // v13-no-store: updateViaCache:'none' — sw.js 자체도 HTTP 캐시(10분)를 건너뛰고 바로 갱신 확인
     if (!('serviceWorker' in navigator)) return;
+    function legacyRegister() {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패해도 앱은 그대로 동작 */ }); } catch (e2) { /* ignore */ }
+    }
     try {
-      navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패해도 앱은 그대로 동작 */ });
-    } catch (e) { /* ignore */ }
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {
+        legacyRegister(); // 옵션을 거부하는 구형 브라우저는 기본 register로 폴백
+      });
+    } catch (e) { legacyRegister(); }
   }
 
   function init() {
@@ -2276,9 +2265,8 @@
     $('shareModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('shareModalBack')) closeShareModal();
     });
+    $('shareUrlBox').addEventListener('click', function () { copyShareLink(); });
     $('shareKakaoBtn').addEventListener('click', shareKakaoCard);
-    $('shareCopyBtn').addEventListener('click', function () { copyShareLink(); });
-    $('shareOtherBtn').addEventListener('click', shareOtherApp);
     $('nameCancel').addEventListener('click', closeNameModal);
     $('nameModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('nameModalBack')) closeNameModal();
