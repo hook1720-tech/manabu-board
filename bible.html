@@ -247,6 +247,8 @@ function toggleStats(){
 async function bindName(){
   try{
     var name=document.getElementById('bindSelect').value;
+    if(!name){showToast('본인 이름을 먼저 골라주세요.');return;}
+    if(!confirm(name+'님이 맞으세요? 한 번 연결하면 바꿀 수 없어요.'))return;
     state=await api({action:'bind',token:token,name:name}); render();
     showToast(name+'님으로 연결됐어요.');
   }catch(e){showError(e)}
@@ -266,7 +268,7 @@ function renderLogin(){
   if (!state.me.name){
     var names=[...new Set(state.members.map(function(m){return m.name}))];
     el.innerHTML='<p style="margin:0"><b>'+esc(state.me.nickname)+'</b>님, 처음 한 번만 본인 이름을 골라주세요.</p>'+
-      '<select id="bindSelect">'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</select>'+
+      '<select id="bindSelect"><option value="" disabled'+(names.indexOf(state.me.nickname)>=0?'':' selected')+'>본인 이름을 골라주세요</option>'+names.map(function(n){return '<option'+(n===state.me.nickname?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>'+
       '<button class="primary" onclick="bindName()">내 이름으로 연결</button>';
     return;
   }
