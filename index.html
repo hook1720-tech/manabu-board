@@ -8,6 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="안건 보드" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="만나부 리더십 안건 보드" />
+<meta property="og:title" content="만나부 리더십 안건 보드" />
+<meta property="og:description" content="맑은샘광천교회 만나부 리더십 안건·찬반·진행 상태 보드" />
+<meta property="og:url" content="https://hook1720-tech.github.io/manabu-board/" />
+<meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/icon-512.png" />
+<meta property="og:image:width" content="512" />
+<meta property="og:image:height" content="512" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
@@ -344,7 +352,7 @@
   .toast.show { opacity: 1; -webkit-transform: translateX(-50%) translateY(0); transform: translateX(-50%) translateY(0); }
 
   /* ── 상단 헤더: + 안건 추가 바로 오른쪽에 같은 모양(연벚꽃) 폰 바로가기 추가 알약 ── */
-  .hdr-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+  .hdr-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-left: auto; flex-shrink: 0; }
   .quick-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     background: #FCE4EC; color: #880E4F;
@@ -356,6 +364,17 @@
   .quick-btn .phone-ico { display: block; width: 13px; height: 13px; flex: none; }
   .quick-btn:active { transform: scale(0.97); }
   .quick-btn[hidden] { display: none; }
+  /* 헤더 공유 알약 — 폰 바로가기 추가와 같은 연벚꽃 알약, 작은 공유 아이콘 + '공유' */
+  .share-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    background: #FCE4EC; color: #880E4F;
+    border: none; border-radius: 999px;
+    padding: 8px 13px; font-size: 13px; font-weight: 700;
+    min-height: 36px; cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-btn .share-ico { display: block; width: 13px; height: 13px; flex: none; }
+  .share-btn:active { transform: scale(0.97); }
 
   /* ── 카카오 로그인 시작 배너 ── */
   .kakao-banner { padding: 10px 14px 0; }
@@ -399,6 +418,33 @@
     border: 1.5px solid var(--line); background: #fff; color: var(--accent);
     font-size: 13px; font-weight: 800; cursor: pointer;
   }
+
+  /* 🔗 공유하기 모달 */
+  .share-url {
+    margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+    background: #f8f9f7; border: 1px solid #ebeee9;
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    word-break: break-all; line-height: 1.4;
+  }
+  .share-sum {
+    margin-top: 8px; padding: 8px 11px; border-radius: 10px;
+    background: var(--talk-soft); border: 1px solid #d7e3fb;
+    font-size: 12.5px; font-weight: 800; color: var(--talk);
+    text-align: center; letter-spacing: -0.2px; line-height: 1.4;
+  }
+  .share-kakao-btn, .share-copy-btn, .share-other-btn {
+    width: 100%; margin-top: 8px; min-height: 46px; border-radius: 12px;
+    font-size: 14.5px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-kakao-btn { background: #FEE500; color: #191919; border: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .share-kakao-btn .k-ico { font-size: 15px; line-height: 1; }
+  .share-copy-btn { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+  .share-other-btn { background: var(--accent); color: #fff; border: 1.5px solid var(--accent); }
+  .share-other-btn[hidden] { display: none; }
+  .share-kakao-btn:active, .share-copy-btn:active, .share-other-btn:active { transform: scale(0.99); }
+  .share-close { margin-top: 8px; }
 
   .chrome-open-btn {
     display: block; width: 100%; margin-top: 10px; min-height: 44px;
@@ -456,7 +502,10 @@
     .hdr-top { gap: 8px 8px; }
     h1 { font-size: 18px; letter-spacing: -0.4px; }
     .sub { font-size: 11.5px; }
-    .hdr-actions { width: 100%; justify-content: flex-end; }
+    .hdr-actions { width: 100%; justify-content: flex-end; gap: 5px; }
+    .add-btn, .quick-btn, .share-btn { font-size: 12px; padding: 7px 10px; min-height: 34px; }
+    .quick-btn, .share-btn { gap: 3px; }
+    .quick-btn .phone-ico, .share-btn .share-ico { width: 12px; height: 12px; }
     /* 360px에서도 4탭·5버튼이 한 줄에 꺾임·겹침 없이 들어가게 */
     .tabs { gap: 3px; padding: 12px 10px 4px; }
     .tab { font-size: 11.5px; letter-spacing: -0.5px; padding: 10px 1px; }
@@ -477,6 +526,7 @@
       <div class="hdr-actions">
         <button class="add-btn" id="addBtn" type="button">+ 안건 추가</button>
         <button class="quick-btn" id="quickBtn" type="button" title="폰 바로가기 추가" aria-label="폰 바로가기 추가"><svg class="phone-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.4"></rect><path d="M12 7.5v5.5"></path><path d="M9.6 10.8 12 13.2l2.4-2.4"></path></svg>폰 바로가기 추가</button>
+        <button class="share-btn" id="shareBtn" type="button" title="안건 보드 공유" aria-label="안건 보드 공유"><svg class="share-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.4"></path><path d="M8.6 13.3l6.8 4.4"></path></svg>공유</button>
       </div>
     </div>
   </header>
@@ -627,6 +677,20 @@
   </div>
 </div>
 
+<!-- 🔗 공유하기 모달 -->
+<div class="modal-back" id="shareModalBack" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+  <div class="modal">
+    <h2 id="shareModalTitle">🔗 안건 보드 공유하기</h2>
+    <p class="hint">아래 링크를 리더십방에 보내면 함께 확인하고 찬반·의견을 남길 수 있어요.</p>
+    <div class="share-url" id="shareUrlBox">https://hook1720-tech.github.io/manabu-board/</div>
+    <div class="share-sum" id="shareSummary">토의중 0건 · 진행중 0건 · 완료 0건</div>
+    <button class="share-kakao-btn" id="shareKakaoBtn" type="button"><span class="k-ico">💬</span> 카톡으로 큰 카드 공유</button>
+    <button class="share-copy-btn" id="shareCopyBtn" type="button">링크 복사</button>
+    <button class="share-other-btn" id="shareOtherBtn" type="button" hidden>다른 앱으로 공유</button>
+    <button class="m-btn name-close share-close" id="shareClose" type="button">닫기</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -643,6 +707,7 @@
   /* 카카오 로그인 — JavaScript 키는 공개용 키. REST API 키·Client Secret은 서버(스크립트 속성)에만 */
   var KAKAO_JS_KEY = 'a2d1984ff6d9e6c6794f9b8c66883c49';
   var KAKAO_REDIRECT_URI = 'https://hook1720-tech.github.io/manabu-board/';
+  var BOARD_URL = 'https://hook1720-tech.github.io/manabu-board/';
 
   /* Google Apps Script JSON API 주소 (배포된 웹앱 /exec, 기존 배포 그대로) */
   var API_URL = 'https://script.google.com/macros/s/AKfycbxr-WyvA5eCsGcf95Uf-NL2s7cHJAdvrsXeCUtCNzL26eQZqy9SBclG5tWnw9LBiI_p/exec';
@@ -1510,7 +1575,7 @@
   /* ─────────── 카카오 로그인 (1초 시작 · 최초 1회 이름 연결) ─────────── */
 
   function anyModalOpen() {
-    var ids = ['modalBack', 'nameModalBack', 'ownerModalBack', 'delModalBack', 'loginModalBack', 'bindModalBack', 'opDelModalBack', 'guideModalBack'];
+    var ids = ['modalBack', 'nameModalBack', 'ownerModalBack', 'delModalBack', 'loginModalBack', 'bindModalBack', 'opDelModalBack', 'guideModalBack', 'shareModalBack'];
     for (var i = 0; i < ids.length; i++) {
       if ($(ids[i]) && $(ids[i]).classList.contains('show')) return true;
     }
@@ -2032,6 +2097,96 @@
       });
   }
 
+  /* ─────────── 🔗 공유하기 모달 ─────────── */
+
+  function shareCounts() {
+    var c = { talk: 0, prog: 0, done: 0, rej: 0 };
+    for (var i = 0; i < state.items.length; i++) {
+      var st = state.items[i].status;
+      if (st === '토의중') c.talk++;
+      else if (st === '완료') c.done++;
+      else if (st === '부결') c.rej++;
+      else c.prog++;
+    }
+    return c;
+  }
+
+  function shareSummaryText() {
+    var c = shareCounts();
+    return '토의중 ' + c.talk + '건 · 진행중 ' + c.prog + '건 · 완료 ' + c.done + '건';
+  }
+
+  function openShareModal() {
+    $('shareUrlBox').textContent = BOARD_URL;
+    $('shareSummary').textContent = shareSummaryText();
+    var other = $('shareOtherBtn');
+    if (other) other.hidden = !(navigator.share && typeof navigator.share === 'function');
+    $('shareModalBack').classList.add('show');
+    syncModalOpen();
+  }
+
+  function closeShareModal() {
+    $('shareModalBack').classList.remove('show');
+    syncModalOpen();
+  }
+
+  function copyShareLink(okMessage) {
+    var ok = function () { toast(okMessage || '공유 링크를 복사했어요!'); };
+    var fail = function () { toast('링크를 복사하지 못했어요. 주소: ' + BOARD_URL); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(BOARD_URL).then(ok).catch(function () {
+          if (legacyCopyText(BOARD_URL)) ok(); else fail();
+        });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    if (legacyCopyText(BOARD_URL)) ok(); else fail();
+  }
+
+  /** [카톡으로 큰 카드 공유] — Kakao.Share.sendDefault (로그인 불필요, JavaScript 키만 사용) */
+  function shareKakaoCard() {
+    var desc = shareSummaryText() + '\n함께 확인하고 찬반·의견을 남겨 주세요.';
+    var fallback = function () { copyShareLink('카톡 공유를 열지 못해 링크를 복사했어요!'); };
+    try {
+      if (!kakaoSdkReady()) throw new Error('Kakao SDK not ready');
+      if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+      if (!window.Kakao.Share || typeof window.Kakao.Share.sendDefault !== 'function') throw new Error('Kakao.Share not supported');
+      var res = window.Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: {
+          title: '만나부 리더십 안건 보드',
+          description: desc,
+          imageUrl: BOARD_URL + 'icon-512.png',
+          imageWidth: 512,
+          imageHeight: 512,
+          link: { mobileWebUrl: BOARD_URL, webUrl: BOARD_URL }
+        },
+        buttons: [
+          { title: '안건 보드 열기', link: { mobileWebUrl: BOARD_URL, webUrl: BOARD_URL } }
+        ]
+      });
+      if (res && typeof res.catch === 'function') res.catch(fallback);
+    } catch (e) {
+      fallback();
+    }
+  }
+
+  /** [다른 앱으로 공유] — navigator.share 지원 환경에서만 노출 */
+  function shareOtherApp() {
+    if (!(navigator.share && typeof navigator.share === 'function')) return;
+    try {
+      var p = navigator.share({
+        title: '만나부 리더십 안건 보드',
+        text: shareSummaryText() + '\n함께 확인하고 찬반·의견을 남겨 주세요.',
+        url: BOARD_URL
+      });
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (e) { if (!e || e.name !== 'AbortError') toast('공유하지 못했어요.'); });
+      }
+    } catch (e) { toast('공유하지 못했어요.'); }
+  }
+
   /* ─────────── 시작 ─────────── */
 
 
@@ -2116,6 +2271,14 @@
       if (ev.target === $('guideModalBack')) closeGuideModal();
     });
     $('copyUrlBtn').addEventListener('click', copyBoardLink);
+    $('shareBtn').addEventListener('click', openShareModal);
+    $('shareClose').addEventListener('click', closeShareModal);
+    $('shareModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('shareModalBack')) closeShareModal();
+    });
+    $('shareKakaoBtn').addEventListener('click', shareKakaoCard);
+    $('shareCopyBtn').addEventListener('click', function () { copyShareLink(); });
+    $('shareOtherBtn').addEventListener('click', shareOtherApp);
     $('nameCancel').addEventListener('click', closeNameModal);
     $('nameModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('nameModalBack')) closeNameModal();
@@ -2168,6 +2331,7 @@
         closeBindModal();
         closeOpDeleteModal();
         closeGuideModal();
+        closeShareModal();
       }
     });
 
