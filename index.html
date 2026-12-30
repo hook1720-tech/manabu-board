@@ -468,11 +468,12 @@
   .desc-view.has-edit { display: flex; align-items: flex-start; gap: 6px; }
   .desc-text { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
   .desc-edit-btn {
-    flex: none; border: 0; background: transparent; color: #7c8881;
-    font-size: 10.5px; font-weight: 700; padding: 1px 2px; cursor: pointer;
-    text-decoration: underline; text-underline-offset: 2px;
+    flex: none; border: 1px solid #cfd8d2; background: #fff; color: var(--accent);
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; cursor: pointer;
+    line-height: 1.5;
     -webkit-tap-highlight-color: transparent; white-space: nowrap;
   }
+  .desc-edit-btn:active { background: var(--accent-soft); }
   .desc-add-btn {
     border: 1px dashed #cfd8d2; background: #fbfcfb; color: #8a948e;
     font-size: 11.5px; font-weight: 600; border-radius: 8px;
@@ -692,6 +693,23 @@
   </div>
 </div>
 
+<!-- ✏️ 안건 제목·설명 수정 모달 (v15: 홍욱님 또는 등록자 본인만) -->
+<div class="modal-back" id="editModalBack" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal">
+    <h2 id="editModalTitle">✏️ 안건 제목·설명 수정</h2>
+    <p class="hint" id="editModalHint"></p>
+    <label class="field-label" for="editTitle">안건 제목</label>
+    <input class="field" id="editTitle" type="text" maxlength="200" placeholder="안건 제목" autocomplete="off" />
+    <label class="field-label" for="editDesc">안건 설명 (선택)</label>
+    <textarea class="field" id="editDesc" rows="4" maxlength="1000" placeholder="자세한 내용이나 참고 사항을 적어 주세요 (줄바꿈 가능)"></textarea>
+    <div class="modal-err" id="editErr"></div>
+    <div class="modal-actions">
+      <button class="m-btn" id="editCancel" type="button">취소</button>
+      <button class="m-btn primary" id="editSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -700,9 +718,11 @@
 
   var STORAGE_KEY = 'manabu_leader_board_who_v1';
   var KAKAO_ID_KEY = 'manabu_leader_board_kakao_id_v1';
+  var KAKAO_WHO_KEY = 'manabu_leader_board_kakao_who_v1';
   var ADMIN_NAME = '홍욱';
   var ADMIN_ONLY_MSG = '상태 변경·삭제는 홍욱님만 할 수 있어요.';
   var ADMIN_LOGIN_MSG = '홍욱님 카카오 로그인 후 이용해 주세요.';
+  var EDIT_ONLY_MSG = '제목·설명 수정은 홍욱님 또는 이 안건을 등록한 분만 할 수 있어요.';
   var LEADERS_FALLBACK = ['홍욱', '임현주', '조인수', '홍길자', '강차돌'];
 
   /* 카카오 로그인 — JavaScript 키는 공개용 키. REST API 키·Client Secret은 서버(스크립트 속성)에만 */
@@ -719,6 +739,7 @@
     today: '',
     who: '',
     kakaoId: '',
+    kakaoWho: '',
     tab: '토의중',
     busy: false,
     modalCat: '보통',
@@ -730,8 +751,7 @@
     kakaoPending: null,
     kakaoBusy: false,
     opDel: null,
-    descEditId: '',
-    descDraft: '',
+    editId: '',
     deferredPrompt: null
   };
 
@@ -784,9 +804,45 @@
     try { return window.localStorage.getItem(KAKAO_ID_KEY) || ''; } catch (e) { return ''; }
   }
 
-  /** 홍욱님 전용 권한: 접속 이름이 '홍욱'이고, 카카오 로그인으로 받은 kakaoId가 저장돼 있을 때만 */
+  /** 카카오 로그인으로 확인된 리더십 이름 저장(빈 값이면 지움) — v15: 등록자 본인 확인에도 쓴다 */
+  function saveKakaoWho(name) {
+    try {
+      if (name) window.localStorage.setItem(KAKAO_WHO_KEY, String(name));
+      else window.localStorage.removeItem(KAKAO_WHO_KEY);
+    } catch (e) { /* 저장 불가한 환경은 그냥 넘어감 */ }
+  }
+
+  function loadKakaoWho() {
+    try { return window.localStorage.getItem(KAKAO_WHO_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  /** 홍욱님 전용 권한: 접속 이름이 '홍욱'이고, 카카오 로그인으로 받은 kakaoId가 '홍욱'으로 확인됐을 때만 */
   function isAdmin() {
-    return state.who === ADMIN_NAME && Boolean(state.kakaoId);
+    return state.who === ADMIN_NAME && Boolean(state.kakaoId) && state.kakaoWho === ADMIN_NAME;
+  }
+
+  /** 안건 제목·설명 수정 권한(v15): 홍욱님(카카오 로그인) 또는 이 안건의 등록자 본인 */
+  function canEditItem(item) {
+    if (!state.who) return false;
+    if (state.who === ADMIN_NAME) return isAdmin();
+    return !!(item && item.creator && state.who === item.creator);
+  }
+
+  /** 수정 버튼 잠금 확인 — 통과하면 true, 아니면 안내(미로그인이면 '카카오로 1초 시작' 모달)하고 false */
+  function editGate(item) {
+    if (!state.who) {
+      state.loginAfter = null;
+      openLoginModal();
+      return false;
+    }
+    if (canEditItem(item)) return true;
+    if (state.who === ADMIN_NAME) {
+      toast(ADMIN_LOGIN_MSG);
+      openLoginModal();
+    } else {
+      toast(EDIT_ONLY_MSG);
+    }
+    return false;
   }
 
   /** 상태 변경·삭제(홍욱님 전용) 잠금 확인 — 통과하면 true, 아니면 안내하고 false */
@@ -1156,70 +1212,100 @@
     return head;
   }
 
-  /** 펼친 카드의 '안건 설명' 영역: 줄바꿈 그대로 표시 + 수정 / 비었으면 + 설명 추가 */
+  /** 펼친 카드의 '안건 설명' 영역: 줄바꿈 그대로 표시 + ✏️ 수정(제목·설명 모달) / 비었으면 ✏️ 제목·설명 수정 */
   function buildDesc(item) {
     var box = el('div', 'desc-box');
     var descText = cleanDesc(item.desc || '');
 
-    if (state.descEditId === item.id) {
-      var editor = el('div', 'desc-editor');
-      var ta = el('textarea', 'desc-ta');
-      ta.rows = 3;
-      ta.maxLength = 1000;
-      ta.placeholder = '자세한 내용이나 참고 사항을 적어 주세요 (줄바꿈 가능)';
-      ta.setAttribute('aria-label', '안건 설명');
-      ta.value = (state.descDraft !== null && state.descDraft !== undefined) ? state.descDraft : descText;
-      ta.addEventListener('input', function () { state.descDraft = ta.value; });
-      var err = el('div', 'desc-err');
-      var actions = el('div', 'desc-actions');
-      var cancel = el('button', 'desc-cancel', '취소');
-      cancel.type = 'button';
-      var save = el('button', 'desc-save', '저장');
-      save.type = 'button';
-      cancel.addEventListener('click', function () {
-        state.descEditId = '';
-        state.descDraft = '';
-        renderList();
-      });
-      save.addEventListener('click', function () {
-        doSaveDesc(item.id, cleanDesc(ta.value), save, cancel, err);
-      });
-      actions.appendChild(cancel);
-      actions.appendChild(save);
-      editor.appendChild(ta);
-      editor.appendChild(err);
-      editor.appendChild(actions);
-      box.appendChild(editor);
-      setTimeout(function () {
-        try { ta.focus(); } catch (e) { /* focus 불가 환경은 그냥 넘어감 */ }
-      }, 30);
-      return box;
-    }
-
     if (descText) {
       var view = el('div', 'desc-view has-edit');
       view.appendChild(el('span', 'desc-text', descText));
-      var editBtn = el('button', 'desc-edit-btn', '수정');
+      var editBtn = el('button', 'desc-edit-btn', '✏️ 수정');
       editBtn.type = 'button';
-      editBtn.setAttribute('aria-label', '안건 설명 수정');
-      editBtn.addEventListener('click', function () { openDescEditor(item); });
+      editBtn.setAttribute('aria-label', '안건 제목·설명 수정');
+      editBtn.title = '안건 제목·설명 수정';
+      editBtn.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        openEditModal(item);
+      });
       view.appendChild(editBtn);
       box.appendChild(view);
     } else {
-      var addBtn = el('button', 'desc-add-btn', '+ 설명 추가');
+      var addBtn = el('button', 'desc-add-btn', '✏️ 제목·설명 수정');
       addBtn.type = 'button';
-      addBtn.setAttribute('aria-label', '안건 설명 추가');
-      addBtn.addEventListener('click', function () { openDescEditor(item); });
+      addBtn.setAttribute('aria-label', '안건 제목·설명 수정');
+      addBtn.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        openEditModal(item);
+      });
       box.appendChild(addBtn);
     }
     return box;
   }
 
-  function openDescEditor(item) {
-    if (state.busy) return;
-    state.descEditId = item.id;
-    state.descDraft = cleanDesc(item.desc || '');
-    renderList();
+  /* ─────────── ✏️ 안건 제목·설명 수정 모달 (v15) ─────────── */
+
+  function openEditModal(item) {
+    if (state.busy || !item) return;
+    if (!editGate(item)) return;
+    state.editId = item.id;
+    var creatorText = (item.creator && String(item.creator).replace(/\s/g, '')) ? item.creator : '-';
+    $('editModalHint').textContent = item.id + ' · 등록자 ' + creatorText + ' · 제목을 고치면 이 안건 카드 제목이 바뀌어요.';
+    $('editTitle').value = item.title || '';
+    $('editDesc').value = cleanDesc(item.desc || '');
+    $('editErr').textContent = '';
+    $('editSave').disabled = false;
+    $('editCancel').disabled = false;
+    $('editModalBack').classList.add('show');
+    syncModalOpen();
+    setTimeout(function () {
+      try { $('editTitle').focus(); } catch (e) { /* focus 불가 환경은 그냥 넘어감 */ }
+    }, 60);
+  }
+
+  function closeEditModal() {
+    state.editId = '';
+    $('editModalBack').classList.remove('show');
+    syncModalOpen();
+    $('editSave').disabled = false;
+    $('editCancel').disabled = false;
+  }
+
+  function submitEditModal() {
+    if (state.busy || !state.editId) return;
+    var title = trimStr($('editTitle').value);
+    var desc = cleanDesc($('editDesc').value);
+    if (!title) {
+      $('editErr').textContent = '안건 제목을 입력해 주세요.';
+      $('editTitle').focus();
+      return;
+    }
+    if (title.length > 200) {
+      $('editErr').textContent = '제목은 200자 이내로 적어 주세요.';
+      return;
+    }
+    if (desc.length > 1000) {
+      $('editErr').textContent = '설명은 1000자 이내로 적어 주세요.';
+      return;
+    }
+    $('editErr').textContent = '';
+    state.busy = true;
+    $('editSave').disabled = true;
+    $('editCancel').disabled = true;
+    apiPost('updateItem', { id: state.editId, title: title, desc: desc, who: state.who, kakaoId: state.kakaoId })
+      .then(function (data) {
+        state.busy = false;
+        closeEditModal();
+        if (data && data.items) applyBoardData(data);
+        else refresh(false);
+        toast('안건 제목·설명을 저장했어요.');
+      })
+      .catch(function (err) {
+        state.busy = false;
+        $('editSave').disabled = false;
+        $('editCancel').disabled = false;
+        $('editErr').textContent = (err && err.message) ? err.message : '저장하지 못했어요. 다시 시도해 주세요.';
+      });
   }
 
   function buildCard(item) {
@@ -1398,7 +1484,7 @@
     for (var k in state.expanded) {
       if (Object.prototype.hasOwnProperty.call(state.expanded, k) && !keep[k]) delete state.expanded[k];
     }
-    if (state.descEditId && !keep[state.descEditId]) { state.descEditId = ''; state.descDraft = ''; }
+    if (state.editId && !keep[state.editId]) closeEditModal();
     // 첫 진입 탭은 항상 '토의중' (state.tab 초기값). 사용자가 누른 탭·상태 변경·등록 후 이동은 그대로 유지된다.
     renderTabs();
     renderWhoLine();
@@ -1490,33 +1576,6 @@
       .catch(failHandler);
   }
 
-  function doSaveDesc(id, desc, saveBtn, cancelBtn, errEl) {
-    if (state.busy) return;
-    if (desc.length > 1000) {
-      if (errEl) errEl.textContent = '설명은 1000자 이내로 적어 주세요.';
-      return;
-    }
-    state.busy = true;
-    if (saveBtn) saveBtn.disabled = true;
-    if (cancelBtn) cancelBtn.disabled = true;
-    if (errEl) errEl.textContent = '';
-    apiPost('setDesc', { id: id, desc: desc })
-      .then(function (data) {
-        state.busy = false;
-        state.descEditId = '';
-        state.descDraft = '';
-        if (data && data.items) applyBoardData(data);
-        else refresh(false);
-        toast(desc ? '안건 설명을 저장했어요.' : '안건 설명을 비웠어요.');
-      })
-      .catch(function (err) {
-        state.busy = false;
-        if (saveBtn) saveBtn.disabled = false;
-        if (cancelBtn) cancelBtn.disabled = false;
-        if (errEl) errEl.textContent = (err && err.message) ? err.message : '저장하지 못했어요. 다시 시도해 주세요.';
-      });
-  }
-
   /* ─────────── 이름 선택 모달 (처음 한 번만 / 접속 이름 변경) ─────────── */
 
   function renderNamePick() {
@@ -1555,7 +1614,7 @@
   function chooseName(name) {
     if (!isLeaderName(name)) return;
     var after = state.nameAfter;
-    if (state.who && state.who !== name) { state.kakaoId = ''; saveKakaoId(''); }
+    if (state.who && state.who !== name) { state.kakaoId = ''; saveKakaoId(''); state.kakaoWho = ''; saveKakaoWho(''); }
     state.who = name;
     saveWho(name);
     closeNameModal();
@@ -1576,7 +1635,7 @@
   /* ─────────── 카카오 로그인 (1초 시작 · 최초 1회 이름 연결) ─────────── */
 
   function anyModalOpen() {
-    var ids = ['modalBack', 'nameModalBack', 'ownerModalBack', 'delModalBack', 'loginModalBack', 'bindModalBack', 'opDelModalBack', 'guideModalBack', 'shareModalBack'];
+    var ids = ['modalBack', 'nameModalBack', 'ownerModalBack', 'delModalBack', 'loginModalBack', 'bindModalBack', 'opDelModalBack', 'guideModalBack', 'shareModalBack', 'editModalBack'];
     for (var i = 0; i < ids.length; i++) {
       if ($(ids[i]) && $(ids[i]).classList.contains('show')) return true;
     }
@@ -1867,8 +1926,6 @@
     $('modalSubmit').disabled = true;
     $('modalCancel').disabled = true;
 
-    state.descEditId = '';
-    state.descDraft = '';
     apiPost('addItem', { title: title, owner: owner, category: state.modalCat, creator: state.who, desc: desc })
       .then(function (data) {
         state.busy = false;
@@ -2026,9 +2083,12 @@
         if (data && data.who && isLeaderName(data.who)) {
           state.who = data.who;
           saveWho(data.who);
-          // 홍욱님 카카오 로그인일 때만 kakaoId를 저장한다(진행중·완료·부결·삭제 권한 확인용).
-          state.kakaoId = (data.who === ADMIN_NAME && data.kakaoId) ? String(data.kakaoId) : '';
+          // v15: 카카오 로그인으로 확인된 kakaoId·이름을 모든 리더에게 저장한다
+          //   (홍욱님: 상태 변경·삭제 권한 / 모든 리더: 등록자 본인 글의 제목·설명 수정 권한 확인용).
+          state.kakaoId = data.kakaoId ? String(data.kakaoId) : '';
+          state.kakaoWho = data.who;
           saveKakaoId(state.kakaoId);
+          saveKakaoWho(state.kakaoWho);
           renderWhoLine();
           toast('카카오 로그인 완료 · ' + data.who);
           if (state.loginAfter) { var after = state.loginAfter; state.loginAfter = null; setTimeout(after, 0); }
@@ -2058,8 +2118,10 @@
         var boundKakaoId = String((data && data.kakaoId) || (state.kakaoPending && state.kakaoPending.kakaoId) || '');
         state.who = (data && data.who) ? data.who : name;
         saveWho(state.who);
-        state.kakaoId = (state.who === ADMIN_NAME && boundKakaoId) ? boundKakaoId : '';
+        state.kakaoId = boundKakaoId || '';
+        state.kakaoWho = state.who;
         saveKakaoId(state.kakaoId);
+        saveKakaoWho(state.kakaoWho);
         closeBindModal();
         renderWhoLine();
         toast('연결 완료 · ' + state.who);
@@ -2190,6 +2252,7 @@
   function init() {
     registerServiceWorker();
     state.kakaoId = loadKakaoId();
+    state.kakaoWho = loadKakaoWho();
     // ① 카카오 로그인 콜백(?code=) → 자동 처리 (최우선, handleKakaoCallback에서 이어 감)
     // ② 개인 전용 링크(?me=이름) → 즉시 그 이름으로 고정·저장 (팝업 없음)
     // ③ 일반 주소 → 이 기기에 저장된 이름이 있으면 그대로 자동 사용
@@ -2203,6 +2266,13 @@
       } else {
         var stored = loadWho();
         state.who = isLeaderName(stored) ? stored : '';
+      }
+      // 저장된 카카오 로그인 신원이 지금 접속 이름과 다르면 지운다(다른 이름으로 바꿔 탄 경우).
+      if (state.kakaoId && state.kakaoWho !== state.who) {
+        state.kakaoId = '';
+        state.kakaoWho = '';
+        saveKakaoId('');
+        saveKakaoWho('');
       }
     }
     renderWhoLine();
@@ -2309,6 +2379,17 @@
     $('delModalBack').addEventListener('click', function (ev) {
       if (ev.target === $('delModalBack')) closeDeleteModal();
     });
+    $('editCancel').addEventListener('click', closeEditModal);
+    $('editSave').addEventListener('click', submitEditModal);
+    $('editModalBack').addEventListener('click', function (ev) {
+      if (ev.target === $('editModalBack')) closeEditModal();
+    });
+    $('editTitle').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.keyCode === 13) {
+        ev.preventDefault();
+        submitEditModal();
+      }
+    });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' || ev.keyCode === 27) {
         closeModal();
@@ -2320,6 +2401,7 @@
         closeOpDeleteModal();
         closeGuideModal();
         closeShareModal();
+        closeEditModal();
       }
     });
 
