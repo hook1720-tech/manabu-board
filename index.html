@@ -637,7 +637,7 @@
 <div class="modal-back" id="loginModalBack" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
   <div class="modal">
     <h2 id="loginModalTitle">카카오로 1초 시작</h2>
-    <p class="hint">투표·의견·안건 추가는 본인 확인 후 기록돼요.<br>카카오톡으로 1초 만에 시작해 보세요.</p>
+    <p class="hint" id="loginModalHint">투표·의견·안건 추가는 본인 확인 후 기록돼요.<br>카카오톡으로 1초 만에 시작해 보세요.</p>
     <button class="kakao-start-btn kakao-modal-btn" id="loginKakaoBtn" type="button"><span class="k-ico">💬</span> 카카오로 1초 시작</button>
     <button class="link-lite" id="loginPickNameBtn" type="button">이름으로 직접 선택</button>
     <button class="m-btn name-close" id="loginCancel" type="button">닫기</button>
@@ -816,9 +816,11 @@
     try { return window.localStorage.getItem(KAKAO_WHO_KEY) || ''; } catch (e) { return ''; }
   }
 
-  /** 홍욱님 전용 권한: 접속 이름이 '홍욱'이고, 카카오 로그인으로 받은 kakaoId가 '홍욱'으로 확인됐을 때만 */
+  /** 홍욱님 전용 권한: 접속 이름이 '홍욱'이고, 카카오 로그인으로 받은 kakaoId가 있을 때.
+   *  v16: v14에서 올라온 기기는 kakaoWho(확인된 이름) 키가 비어 있으므로(!state.kakaoWho) 통과시킨다.
+   *  실제 서버 권한은 Code.gs의 verifyAdmin_이 카카오매칭 탭에서 kakaoId를 항상 재검증한다. */
   function isAdmin() {
-    return state.who === ADMIN_NAME && Boolean(state.kakaoId) && state.kakaoWho === ADMIN_NAME;
+    return state.who === ADMIN_NAME && Boolean(state.kakaoId) && (!state.kakaoWho || state.kakaoWho === ADMIN_NAME);
   }
 
   /** 안건 제목·설명 수정 권한(v15): 홍욱님(카카오 로그인) 또는 이 안건의 등록자 본인 */
@@ -1009,8 +1011,21 @@
       meBtn.classList.toggle('unset', !state.who);
       meBtn.setAttribute('aria-label', state.who ? ('접속 이름 변경 (현재 ' + state.who + ')') : '본인 이름 선택');
     }
+    // v16: 홍욱님인데 카카오 인증(kakaoId)이 없으면 상단에 재로그인 배너를 보여 준다.
     var banner = $('kakaoBanner');
-    if (banner) banner.hidden = !!state.who;
+    var startBtn = $('kakaoStartBtn');
+    if (banner && startBtn) {
+      if (state.who === ADMIN_NAME && !isAdmin()) {
+        banner.hidden = false;
+        startBtn.innerHTML = '<span class="k-ico">🔑</span> 홍욱님 카카오 재로그인';
+      } else if (!state.who) {
+        banner.hidden = false;
+        startBtn.innerHTML = '<span class="k-ico">💬</span> 카카오로 1초 시작';
+      } else {
+        banner.hidden = true;
+        startBtn.innerHTML = '<span class="k-ico">💬</span> 카카오로 1초 시작';
+      }
+    }
   }
 
   function setListMessage(title, detail) {
@@ -1648,6 +1663,18 @@
   }
 
   function openLoginModal() {
+    // v16: 홍욱님인데 카카오 인증이 없으면 재로그인 안내 문구로 바꾼다(평상시는 기존 문구 복원).
+    var titleEl = $('loginModalTitle');
+    var hintEl = $('loginModalHint');
+    if (titleEl && hintEl) {
+      if (state.who === ADMIN_NAME && !isAdmin()) {
+        titleEl.textContent = '홍욱님 카카오 로그인 필요';
+        hintEl.textContent = '상태 변경(토의중·진행중·완료·부결)과 삭제는 카카오 로그인 확인 후 바로 풀려요.';
+      } else {
+        titleEl.textContent = '카카오로 1초 시작';
+        hintEl.innerHTML = '투표·의견·안건 추가는 본인 확인 후 기록돼요.<br>카카오톡으로 1초 만에 시작해 보세요.';
+      }
+    }
     $('loginModalBack').classList.add('show');
     syncModalOpen();
   }
@@ -2268,7 +2295,8 @@
         state.who = isLeaderName(stored) ? stored : '';
       }
       // 저장된 카카오 로그인 신원이 지금 접속 이름과 다르면 지운다(다른 이름으로 바꿔 탄 경우).
-      if (state.kakaoId && state.kakaoWho !== state.who) {
+      // v16: kakaoWho가 비어 있는 v14 구버전 세션은 지우지 않고 유지한다(홍욱님 kakaoId 보호).
+      if (state.kakaoId && state.kakaoWho && state.kakaoWho !== state.who) {
         state.kakaoId = '';
         state.kakaoWho = '';
         saveKakaoId('');
