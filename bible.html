@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>만나부 1년이면 성경일독! 챌린지</title>
 <meta property="og:title" content="만나부 1년이면 성경일독! 챌린지">
-<meta property="og:description" content="하루 4장 · 주 7일 · 말씀을 매일매일 읽는 습관">
-<meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/bible-og.jpg">
+<meta property="og:description" content="하루 4장 · 말씀을 매일매일 읽는 습관">
+<meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/bible-og.jpg?v=4">
 <meta property="og:url" content="https://hook1720-tech.github.io/manabu-board/bible.html">
 
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
@@ -292,7 +292,7 @@ function render(){
   var ranked=unique.slice().sort(function(a,b){return b.monthChapters-a.monthChapters || b.successPct-a.successPct || a.name.localeCompare(b.name,'ko')});
   var ranks=[]; ranked.forEach(function(m,i){ ranks.push(i>0 && m.monthChapters===ranked[i-1].monthChapters ? ranks[i-1] : i+1); });
   document.getElementById('rankDesc').innerHTML =
-    esc(state.monthLabel)+' · 이번 달 읽은 장 수 기준 · 5위까지만 보여줘요<br>막대와 %는 성공률(주 7일 기준, 읽어야 할 날 '+state.elapsedDays+'일 중 성공한 날)이에요';
+    esc(state.monthLabel)+' · 이번 달 읽은 장 수 기준 · 5위까지만 보여줘요<br>막대와 %는 성공률(읽어야 할 날 '+state.elapsedDays+'일 중 성공한 날)이에요';
   var top=ranked.slice(0,5);
   var anyMonth=unique.some(function(m){return m.monthChapters>0});
   document.getElementById('ranking').innerHTML = !anyMonth
