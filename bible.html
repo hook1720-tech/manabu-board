@@ -29,7 +29,7 @@
   .guide{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:var(--dim);word-break:keep-all;text-wrap:pretty}
   .guide p{margin:0}
   .guide2{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
-  button{font:inherit;border:0;cursor:pointer;min-height:32px}
+  button{font:inherit;border:0;cursor:pointer;min-height:32px} button:disabled{opacity:.6;cursor:not-allowed}
   .kakao{background:#fee500;color:#191919;font-weight:700;width:100%;min-height:48px;border-radius:12px;font-size:16px}
   .primary{background:var(--accent);color:var(--on-accent);font-weight:700;width:100%;min-height:48px;border-radius:12px}
   .logout{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:99px;padding:6px 14px}
@@ -203,7 +203,7 @@ var BOOKS = [
 ['베드로후서',3,'2PE'],['요한일서',5,'1JN'],['요한이서',1,'2JN'],['요한삼서',1,'3JN'],['유다서',1,'JUD'],
 ['요한계시록',22,'REV']
 ];
-var state = null;
+var state = null; var busy = false;
 var teamFilter = '전체';
 var token = localStorage.getItem('mannabuBibleToken') || '';
 
@@ -244,20 +244,20 @@ function toggleStats(){
   var open=body.classList.toggle('open');
   document.getElementById('statsPill').textContent = open ? '접기 ▴' : '펼치기 ▾';
 }
-async function bindName(){
+async function bindName(btn){ if (busy) return; busy = true; if (btn) btn.disabled = true;
   try{
     var name=document.getElementById('bindSelect').value;
     if(!name){showToast('본인 이름을 먼저 골라주세요.');return;}
     if(!confirm(name+'님이 맞으세요? 한 번 연결하면 바꿀 수 없어요.'))return;
     state=await api({action:'bind',token:token,name:name}); render();
     showToast(name+'님으로 연결됐어요.');
-  }catch(e){showError(e)}
+  }catch(e){showError(e)}finally{busy=false;if(btn)btn.disabled=false;}
 }
-async function toggleCheck(done){
+async function toggleCheck(done, btn){ if (busy) return; busy = true; if (btn) btn.disabled = true;
   try{
     state=await api({action:done?'uncheck':'check',token:token}); render();
     showToast(done ? '오늘 체크를 취소했어요.' : '오늘 4장 정독완료로 체크했어요.');
-  }catch(e){showError(e)}
+  }catch(e){showError(e)}finally{busy=false;if(btn)btn.disabled=false;}
 }
 function renderLogin(){
   var el=document.getElementById('loginArea');
@@ -269,7 +269,7 @@ function renderLogin(){
     var names=[...new Set(state.members.map(function(m){return m.name}))];
     el.innerHTML='<p style="margin:0"><b>'+esc(state.me.nickname)+'</b>님, 처음 한 번만 본인 이름을 골라주세요.</p>'+
       '<select id="bindSelect"><option value="" disabled'+(names.indexOf(state.me.nickname)>=0?'':' selected')+'>본인 이름을 골라주세요</option>'+names.map(function(n){return '<option'+(n===state.me.nickname?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select>'+
-      '<button class="primary" onclick="bindName()">내 이름으로 연결</button>';
+      '<button class="primary" onclick="bindName(this)">내 이름으로 연결</button>';
     return;
   }
   el.innerHTML='<p style="margin:0 0 10px"><b>'+esc(state.me.name)+'</b>님으로 로그인됐어요. 본인 것만 체크할 수 있어요.</p><button class="logout" onclick="logout()">로그아웃</button>';
@@ -318,9 +318,9 @@ function render(){
     var mine=state.me && state.me.name===m.name && !m.mirrored;
     var action;
     if (m.todayDone){
-      action='<span class="done">4장 정독완료 ✓</span>'+(mine?'<button class="cancel" onclick="toggleCheck(true)">잘못 눌렀으면 취소</button>':'');
+      action='<span class="done">4장 정독완료 ✓</span>'+(mine?'<button class="cancel" onclick="toggleCheck(true, this)">잘못 눌렀으면 취소</button>':'');
     } else {
-      action='<button class="check" '+(mine?'onclick="toggleCheck(false)"':'disabled')+'>4장 정독완료</button>';
+      action='<button class="check" '+(mine?'onclick="toggleCheck(false, this)"':'disabled')+'>4장 정독완료</button>';
     }
     return '<div class="member"><div class="member-top"><div class="member-left">'+
       '<div class="name-row"><button class="name" onclick="showBooks(\''+esc(m.name)+'\','+m.chaptersRead+')">'+esc(m.name)+'</button>'+
