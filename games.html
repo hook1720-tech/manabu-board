@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>만나부 놀이 연습장</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="만나부 놀이 연습장">
+<meta property="og:description" content="사다리타기 · 돌림판 · 당첨 뽑기 · 초성퀴즈 · 성경퀴즈를 한 번에 눌러 보세요!">
+<meta property="og:image" content="https://hook1720-tech.github.io/manabu-board/games-og.jpg?v=1">
+<meta property="og:url" content="https://hook1720-tech.github.io/manabu-board/games.html">
+<meta name="theme-color" content="#FFF9F0">
+<style>
+  :root{
+    --bg:#FFF9F0; --card:#FFFFFF; --ink:#2B1E16; --soft:#6B5546; --line:#F0E1CC;
+    --yellow:#FEE500; --amber:#F59E0B; --coral:#EA580C; --coral-ink:#C2410C;
+    --yellow-soft:#FFF6CC; --green:#15803D; --green-soft:#E7F4EC; --red:#B91C1C; --red-soft:#FDECEC;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.55}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 44px}
+  header{padding:18px 0 4px;text-align:center}
+  h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em}
+  .sub{margin:4px 0 0;font-size:15px;color:var(--soft);font-weight:700}
+  .notice{margin:12px 0 0;padding:10px 12px;background:var(--yellow-soft);border:1.5px solid #F2D24B;border-radius:14px;font-size:15px;font-weight:600;line-height:1.6;word-break:keep-all}
+  kbd{display:inline-block;padding:0 7px;border-radius:8px;background:var(--ink);color:#fff;font-weight:900;font-family:inherit;font-size:15px;line-height:1.5}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--soft);font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.2;touch-action:manipulation}
+  .tab .ico{font-size:20px;line-height:1}
+  .tab.active{background:var(--yellow);border-color:var(--amber);color:var(--ink);box-shadow:0 2px 0 var(--amber)}
+  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--coral-ink);outline-offset:2px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 14px;margin-top:12px;box-shadow:0 1px 2px rgba(43,30,22,.05)}
+  .card h2{margin:0 0 8px;font-size:18px;font-weight:900;letter-spacing:-.01em}
+  .lbl{display:block;margin:12px 0 6px;font-size:15px;font-weight:800;color:var(--ink)}
+  textarea,input[type=text]{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#FFFDF8;border:1.5px solid #E2CDB4;border-radius:12px;padding:10px 12px;line-height:1.5;resize:vertical}
+  textarea{min-height:64px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+  .chip{min-height:46px;padding:8px 14px;border-radius:999px;border:1.5px solid #E2CDB4;background:#FFF6E6;color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}
+  .chip.on{background:var(--coral-ink);border-color:#9A3412;color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px 18px;border-radius:14px;border:1.5px solid transparent;font:inherit;font-size:17px;font-weight:900;cursor:pointer;text-align:center;line-height:1.25;touch-action:manipulation}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn-primary{background:var(--coral-ink);color:#fff;border-color:#9A3412;box-shadow:0 2px 0 #9A3412}
+  .btn-primary:active{transform:translateY(1px);box-shadow:none}
+  .btn-yellow{background:var(--yellow);color:var(--ink);border-color:var(--amber);box-shadow:0 2px 0 var(--amber)}
+  .btn-soft{background:#FFF3E3;color:var(--ink);border-color:#E2CDB4}
+  .btn-block{width:100%;margin-top:12px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn-row .btn{flex:1 1 140px}
+  .hint{margin:8px 0 0;font-size:15px;color:var(--soft);min-height:1.2em}
+  .hint.warn{color:var(--red);font-weight:700}
+  .canvas-wrap{position:relative;margin-top:2px}
+  #ladderCanvas{display:block;width:100%;height:420px;touch-action:manipulation}
+  .live{margin-top:8px;min-height:56px;padding:10px 12px;border-radius:14px;background:var(--yellow-soft);border:1.5px solid #F2D24B;font-size:18px;font-weight:800;text-align:center;line-height:1.45}
+  .live b{color:var(--coral-ink);font-weight:900}
+  .slot{font-size:14px;color:var(--soft);font-weight:700}
+  .results{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .res-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#FFFDF8;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation}
+  .res-item b{color:var(--coral-ink);font-weight:900}
+  .wheel-wrap{position:relative;max-width:340px;margin:6px auto 0}
+  #wheelCanvas{display:block;width:100%;height:auto;touch-action:manipulation}
+  .wheel-result{margin:12px auto 0;min-height:58px;padding:12px;border-radius:16px;background:#FFF6CC;border:2px dashed var(--amber);font-size:20px;font-weight:900;text-align:center;color:var(--ink);line-height:1.4}
+  .wheel-result.win{background:var(--yellow);border-style:solid;border-color:var(--amber);animation:pop .35s ease}
+  .wheel-result b{color:var(--ink)}
+  @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .confetti{position:absolute;top:0;font-size:24px;pointer-events:none;animation:confettiFall var(--dur,.12s) ease-in forwards;z-index:5}
+  @keyframes confettiFall{0%{transform:translate(0,-6px) rotate(0);opacity:1}100%{transform:translate(var(--dx,0px),280px) rotate(220deg);opacity:0}}
+  .draw-ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#FFFDF8;margin-top:8px}
+  .ctrl-name{font-size:16px;font-weight:800;flex:1 1 auto}
+  .ctrl-box{display:flex;align-items:center;gap:6px}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;border:1.5px solid #E2CDB4;background:#FFF3E3;font:inherit;font-size:24px;font-weight:900;color:var(--ink);cursor:pointer;touch-action:manipulation}
+  .step:disabled{opacity:.4;cursor:default}
+  .ctrl-val{font-size:19px;font-weight:900;min-width:62px;text-align:center}
+  .draw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:14px}
+  .draw-card{position:relative;height:88px;padding:0;border:0;background:transparent;perspective:600px;cursor:pointer;font:inherit;touch-action:manipulation}
+  .draw-inner{position:absolute;inset:0;display:block;transition:transform .45s;transform-style:preserve-3d}
+  .draw-card.flipped .draw-inner{transform:rotateY(180deg)}
+  .draw-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #E2CDB4}
+  .draw-front{background:#FFF3E3}
+  .front-emoji{font-size:18px;line-height:1}
+  .front-num{font-size:26px;font-weight:900;line-height:1.1}
+  .front-num small{font-size:15px;font-weight:800}
+  .draw-back{transform:rotateY(180deg)}
+  .draw-back.win{background:var(--yellow);border-color:var(--amber)}
+  .draw-back.pass{background:#F2ECE3;border-color:#D8C8B4;color:var(--soft)}
+  .back-big{font-size:22px;line-height:1.1}
+  .back-txt{font-size:16px;font-weight:900}
+  .draw-status{margin-top:12px;font-size:16px;font-weight:800;text-align:center;color:var(--coral-ink);min-height:1.4em}
+  .acr-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;color:var(--soft);margin-bottom:8px}
+  .jamo{font-size:34px;font-weight:900;letter-spacing:.12em;text-align:center;padding:18px 8px;background:var(--yellow-soft);border-radius:16px;border:1.5px solid #F2D24B;line-height:1.35;word-break:keep-all}
+  .acr-hint{margin-top:10px;padding:10px 12px;background:#FFF3E3;border-radius:12px;font-size:17px;font-weight:700;text-align:center}
+  .acr-answer{margin-top:10px;padding:6px 8px;font-size:28px;font-weight:900;color:var(--coral-ink);text-align:center;word-break:keep-all}
+  .poem-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .poem-syl{flex:0 0 48px;height:50px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--yellow);border:1.5px solid var(--amber);font-size:22px;font-weight:900}
+  .poem-row input{flex:1;min-width:0}
+  .poem-ex{margin-top:10px;padding:10px 12px;background:#FFF3E3;border-radius:12px;font-size:16px;line-height:1.75}
+  .poem-ex b{color:var(--coral-ink)}
+  .q-head{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--soft)}
+  .q-text{margin:10px 0 12px;font-size:19px;font-weight:900;line-height:1.45;word-break:keep-all}
+  .q-opts{display:flex;flex-direction:column;gap:8px}
+  .q-opt{min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid #E2CDB4;background:#FFFDF8;font:inherit;font-size:17px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation}
+  .q-opt.correct{background:var(--green-soft);border-color:var(--green);color:#14532D;font-weight:900}
+  .q-opt.wrong{background:var(--red-soft);border-color:var(--red);color:#7F1D1D;font-weight:900}
+  .q-opt:disabled{cursor:default}
+  .q-feedback{margin-top:12px;padding:12px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.6}
+  .q-feedback.ok{background:var(--green-soft);border:1.5px solid var(--green)}
+  .q-feedback.no{background:var(--red-soft);border:1.5px solid var(--red)}
+  .q-score{font-size:24px;font-weight:900;text-align:center;margin:12px 0 4px}
+  .q-msg{text-align:center;font-size:18px;font-weight:800;margin:4px 0 6px;color:var(--coral-ink)}
+  footer{margin-top:22px;text-align:center;font-size:14px;color:var(--soft);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎮 만나부 놀이 연습장</h1>
+    <p class="sub">사다리 · 돌림판 · 뽑기 · 초성퀴즈 · 성경퀴즈</p>
+    <div class="notice">연습용 페이지예요! 카톡 단톡방 실제 게임은 <kbd>#</kbd> → <b>미니게임</b> 또는 <kbd>+</kbd> → <b>선물하기</b></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="놀이 선택">
+    <button type="button" class="tab active" id="tab-ladder" role="tab" aria-selected="true" aria-controls="panel-ladder" data-tab="ladder"><span class="ico">🪜</span><span>사다리</span></button>
+    <button type="button" class="tab" id="tab-wheel" role="tab" aria-selected="false" aria-controls="panel-wheel" data-tab="wheel"><span class="ico">🎡</span><span>돌림판</span></button>
+    <button type="button" class="tab" id="tab-raffle" role="tab" aria-selected="false" aria-controls="panel-raffle" data-tab="raffle"><span class="ico">🎟️</span><span>뽑기</span></button>
+    <button type="button" class="tab" id="tab-acrostic" role="tab" aria-selected="false" aria-controls="panel-acrostic" data-tab="acrostic"><span class="ico">🔤</span><span>초성</span></button>
+    <button type="button" class="tab" id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz"><span class="ico">❓</span><span>퀴즈</span></button>
+  </nav>
+
+  <main>
+    <!-- 1. 사다리 -->
+    <section class="panel active" id="panel-ladder" role="tabpanel" aria-labelledby="tab-ladder">
+      <div class="card">
+        <h2>1) 누가 참여하나요?</h2>
+        <div class="chips" id="ladderPresets" role="group" aria-label="사다리 프리셋">
+          <button type="button" class="chip" data-preset="coffee">☕ 커피 쏘기</button>
+          <button type="button" class="chip" data-preset="dish">🧽 설거지 당번</button>
+          <button type="button" class="chip" data-preset="order">🔢 순서 정하기</button>
+          <button type="button" class="chip on" data-preset="manual">✍️ 직접입력</button>
+        </div>
+        <label class="lbl" for="ladderNames">참가자 이름 (2~8명 · 쉼표나 줄바꿈으로 구분)</label>
+        <textarea id="ladderNames" rows="2" spellcheck="false" placeholder="예: 홍욱, 권사님, 집사님, 청년">홍욱, 권사님, 집사님, 청년</textarea>
+        <label class="lbl" for="ladderOutcomes">도착 칸 결과 (선택 · 줄마다 하나, 비우면 번호)</label>
+        <textarea id="ladderOutcomes" rows="2" spellcheck="false" placeholder="예: 커피 쏘기 ☕&#10;통과 🎉"></textarea>
+        <p class="hint" id="ladderMsg" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary btn-block" id="ladderBuild">이 이름으로 사다리 만들기</button>
+      </div>
+
+      <div class="card">
+        <h2>2) 사다리를 타 볼까요?</h2>
+        <div class="canvas-wrap">
+          <canvas id="ladderCanvas" aria-label="사다리 그림"></canvas>
+        </div>
+        <p class="lbl" style="margin-top:4px">내 이름 눌러 보기 👇</p>
+        <div class="chips" id="ladderQuick"></div>
+        <div class="live" id="ladderLive" aria-live="polite">이름을 누르면 사다리를 타고 내려가요!</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-yellow" id="ladderShowAll">전체 결과 보기</button>
+          <button type="button" class="btn btn-primary" id="ladderShuffle">새 판 섞기</button>
+        </div>
+        <div class="results" id="ladderResults" hidden></div>
+      </div>
+    </section>
+
+    <!-- 2. 돌림판 -->
+    <section class="panel" id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel">
+      <div class="card">
+        <h2>돌림판 항목 (한 줄에 하나 · 2~12칸)</h2>
+        <textarea id="wheelItems" rows="6" spellcheck="false">아메리카노 ☕
+바나나우유 🥛
+과자 간식 🍪
+한 번 더!
+통과 🎉
+설거지 패스</textarea>
+        <p class="hint" id="wheelHint">줄을 고치면 돌림판이 바로 바뀌어요.</p>
+      </div>
+      <div class="card">
+        <div class="wheel-wrap" id="wheelWrap">
+          <canvas id="wheelCanvas" aria-label="돌림판 그림"></canvas>
+        </div>
+        <div class="wheel-result" id="wheelResult" aria-live="polite">돌리기! 를 눌러 보세요</div>
+        <button type="button" class="btn btn-primary btn-block" id="wheelSpin">🎡 돌리기!</button>
+      </div>
+    </section>
+
+    <!-- 3. 당첨 뽑기 -->
+    <section class="panel" id="panel-raffle" role="tabpanel" aria-labelledby="tab-raffle">
+      <div class="card">
+        <h2>인원과 당첨 수 정하기</h2>
+        <div class="draw-ctrl">
+          <span class="ctrl-name">전체 인원</span>
+          <span class="ctrl-box">
+            <button type="button" class="step" id="raffleTotalMinus" aria-label="전체 인원 줄이기">−</button>
+            <span class="ctrl-val" id="raffleTotal">6명</span>
+            <button type="button" class="step" id="raffleTotalPlus" aria-label="전체 인원 늘리기">+</button>
+          </span>
+        </div>
+        <div class="draw-ctrl">
+          <span class="ctrl-name">당첨 수</span>
+          <span class="ctrl-box">
+            <button type="button" class="step" id="raffleWinsMinus" aria-label="당첨 수 줄이기">−</button>
+            <span class="ctrl-val" id="raffleWins">2명</span>
+            <button type="button" class="step" id="raffleWinsPlus" aria-label="당첨 수 늘리기">+</button>
+          </span>
+        </div>
+        <p class="draw-status" id="raffleStatus" aria-live="polite"></p>
+        <div class="draw-grid" id="raffleGrid"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-yellow" id="raffleOpenAll">전체 열기</button>
+          <button type="button" class="btn btn-primary" id="raffleShuffle">다시 섞기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 초성·삼행시 -->
+    <section class="panel" id="panel-acrostic" role="tabpanel" aria-labelledby="tab-acrostic">
+      <div class="card">
+        <h2>🔤 초성 퀴즈</h2>
+        <div class="acr-head"><span id="acrProgress">1 / 6</span><span>초성을 보고 낱말을 맞혀 보세요</span></div>
+        <div class="jamo" id="acrJamo">ㅅ ㄱ ㅇ ㄷ</div>
+        <div class="acr-hint" id="acrHint" hidden></div>
+        <div class="acr-answer" id="acrAnswer" hidden></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="acrHintBtn">힌트 보기</button>
+          <button type="button" class="btn btn-yellow" id="acrAnswerBtn">정답 보기</button>
+          <button type="button" class="btn btn-primary" id="acrNextBtn">다음 문제</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>✍️ 삼행시 연습</h2>
+        <div class="chips" id="poemChips" role="group" aria-label="삼행시 주제">
+          <button type="button" class="chip on" data-theme="만나부">만·나·부</button>
+          <button type="button" class="chip" data-theme="감사해">감·사·해</button>
+          <button type="button" class="chip" data-theme="하나님">하·나·님</button>
+        </div>
+        <div id="poemRows"></div>
+        <div class="poem-ex" id="poemExample" hidden></div>
+        <button type="button" class="btn btn-soft btn-block" id="poemExampleBtn">예시 보기</button>
+      </div>
+    </section>
+
+    <!-- 5. 퀴즈 -->
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="card">
+        <h2>❓ 성경·만나부 퀴즈</h2>
+        <div id="quizBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>2027 만나부 · 놀이 연습장 🎮</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var FONT = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function randInt(maxExclusive){
+    if (maxExclusive <= 0) return 0;
+    if (window.crypto && window.crypto.getRandomValues){
+      var buf = new Uint32Array(1);
+      var limit = Math.floor(4294967296 / maxExclusive) * maxExclusive;
+      var x;
+      do { window.crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+      return x % maxExclusive;
+    }
+    return Math.floor(Math.random() * maxExclusive);
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = randInt(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function rangeArr(n){
+    var a = []; for (var i = 0; i < n; i++) a.push(i); return a;
+  }
+
+  /* ---------------- 탭 ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  function activateTab(name){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function(p){
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    if (name === 'ladder'){ requestAnimationFrame(layoutLadder); }
+    if (name === 'wheel'){ requestAnimationFrame(layoutWheel); }
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ activateTab(t.getAttribute('data-tab')); });
+  });
+
+  /* ---------------- 공용 캔버스 글자 ---------------- */
+  function drawLabel(ctx, text, cx, cy, maxW, fontPx, weight, color){
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = weight + ' ' + fontPx + 'px ' + FONT;
+    var words = String(text).split(/\s+/).filter(function(w){ return w.length > 0; });
+    var lines;
+    if (words.length <= 1 || ctx.measureText(text).width <= maxW){
+      lines = [String(text)];
+    } else {
+      lines = [];
+      var cur = '';
+      for (var i = 0; i < words.length; i++){
+        var w = words[i];
+        var test = cur ? cur + ' ' + w : w;
+        if (cur && ctx.measureText(test).width > maxW && lines.length < 1){
+          lines.push(cur); cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length > 2){
+        var rest = lines.slice(1).join(' ');
+        lines = [lines[0], rest];
+      }
+    }
+    var lh = fontPx * 1.18;
+    var total = lines.length * lh;
+    for (var k = 0; k < lines.length; k++){
+      var line = lines[k];
+      var size = fontPx;
+      while (size > 9){
+        ctx.font = weight + ' ' + size + 'px ' + FONT;
+        if (ctx.measureText(line).width <= maxW) break;
+        size -= 1;
+      }
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      ctx.fillText(line, cx, cy - total / 2 + lh * (k + 0.5), maxW);
+    }
+  }
+
+  /* ================= 1. 사다리 ================= */
+  var ladder = {
+    names: ['홍욱','권사님','집사님','청년'],
+    outcomes: ['','','',''],
+    rungs: [], rows: 0,
+    highlight: -1, progress: 1, animId: 0,
+    resultsOpen: false, preset: 'manual',
+    geomInfo: null
+  };
+
+  function generateRungs(n, rows){
+    var r = [];
+    for (var row = 0; row < rows; row++){
+      var set = [];
+      var col = 0;
+      while (col < n - 1){
+        if (Math.random() < 0.42){ set.push(col); col += 2; }
+        else col += 1;
+      }
+      r.push(set);
+    }
+    for (var c = 0; c < n - 1; c++){
+      var found = false;
+      for (var rr = 0; rr < rows; rr++){ if (r[rr].indexOf(c) !== -1){ found = true; break; } }
+      if (!found){
+        var cand = [];
+        for (var r2 = 0; r2 < rows; r2++){
+          if (r[r2].indexOf(c - 1) === -1 && r[r2].indexOf(c + 1) === -1) cand.push(r2);
+        }
+        if (cand.length){
+          var pick = cand[randInt(cand.length)];
+          r[pick].push(c);
+          r[pick].sort(function(a, b){ return a - b; });
+        }
+      }
+    }
+    return r;
+  }
+
+  function solveEnd(rungs, start){
+    var pos = start;
+    for (var r = 0; r < rungs.length; r++){
+      var set = rungs[r];
+      if (set.indexOf(pos - 1) !== -1) pos -= 1;
+      else if (set.indexOf(pos) !== -1) pos += 1;
+    }
+    return pos;
+  }
+
+  function outcomeLabel(i){
+    var s = (ladder.outcomes[i] || '').trim();
+    return s || ((i + 1) + '번 칸');
+  }
+
+  function ladderGeom(w, h, n, rows){
+    var padX = Math.max(26, Math.min(44, w * 0.08));
+    var topY = 50, bottomY = h - 66;
+    var colX = [];
+    for (var i = 0; i < n; i++){
+      colX.push(padX + (w - padX * 2) * (n === 1 ? 0.5 : i / (n - 1)));
+    }
+    var rowGap = (bottomY - topY) / (rows + 1);
+    var rowY = [];
+    for (var r = 0; r < rows; r++) rowY.push(topY + rowGap * (r + 1));
+    return { colX: colX, rowY: rowY, topY: topY, bottomY: bottomY };
+  }
+
+  function ladderPathPoints(g, rungs, start){
+    var pts = [[g.colX[start], g.topY]];
+    var pos = start;
+    for (var r = 0; r < rungs.length; r++){
+      var set = rungs[r];
+      if (set.indexOf(pos - 1) !== -1){
+        pts.push([g.colX[pos], g.rowY[r]]);
+        pos -= 1;
+        pts.push([g.colX[pos], g.rowY[r]]);
+      } else if (set.indexOf(pos) !== -1){
+        pts.push([g.colX[pos], g.rowY[r]]);
+        pos += 1;
+        pts.push([g.colX[pos], g.rowY[r]]);
+      }
+    }
+    pts.push([g.colX[pos], g.bottomY]);
+    return { pts: pts, end: pos };
+  }
+
+  function strokePartial(ctx, pts, frac){
+    if (pts.length < 2) return;
+    var total = 0, segLens = [];
+    for (var i = 1; i < pts.length; i++){
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+      var L = Math.sqrt(dx * dx + dy * dy);
+      segLens.push(L); total += L;
+    }
+    var remain = total * Math.max(0, Math.min(1, frac));
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++){
+      if (remain <= 0) break;
+      var len = segLens[k - 1];
+      if (remain >= len){
+        ctx.lineTo(pts[k][0], pts[k][1]);
+        remain -= len;
+      } else {
+        var t = len > 0 ? remain / len : 0;
+        ctx.lineTo(pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * t, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * t);
+        remain = 0;
+      }
+    }
+    ctx.stroke();
+  }
+
+  function renderLadderChips(){
+    var box = $('ladderQuick');
+    box.innerHTML = '';
+    ladder.names.forEach(function(name, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = name;
+      b.setAttribute('aria-label', name + ' 사다리 타기');
+      b.addEventListener('click', function(){ traceLadder(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function layoutLadder(){
+    var cv = $('ladderCanvas');
+    if (!cv || cv.offsetParent === null) return;
+    var rect = cv.getBoundingClientRect();
+    var cssW = Math.max(260, Math.round(rect.width || 340));
+    var cssH = 420;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    cv.style.height = cssH + 'px';
+    ladder.geomInfo = { w: cssW, h: cssH, dpr: dpr };
+    drawLadder();
+  }
+
+  function drawLadder(){
+    var cv = $('ladderCanvas');
+    var info = ladder.geomInfo;
+    if (!cv || !info) return;
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(info.dpr, 0, 0, info.dpr, 0, 0);
+    ctx.clearRect(0, 0, info.w, info.h);
+    var n = ladder.names.length;
+    if (!n) return;
+    var g = ladderGeom(info.w, info.h, n, ladder.rows);
+
+    ctx.strokeStyle = '#C9B49B';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    var i, r;
+    for (i = 0; i < n; i++){
+      ctx.beginPath();
+      ctx.moveTo(g.colX[i], g.topY);
+      ctx.lineTo(g.colX[i], g.bottomY);
+      ctx.stroke();
+    }
+    for (r = 0; r < ladder.rungs.length; r++){
+      var set = ladder.rungs[r];
+      for (var k = 0; k < set.length; k++){
+        var c = set[k];
+        ctx.beginPath();
+        ctx.moveTo(g.colX[c], g.rowY[r]);
+        ctx.lineTo(g.colX[c + 1], g.rowY[r]);
+        ctx.stroke();
+      }
+    }
+
+    var endIdx = -1;
+    if (ladder.highlight >= 0 && ladder.highlight < n){
+      var pp = ladderPathPoints(g, ladder.rungs, ladder.highlight);
+      endIdx = pp.end;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 12;
+      strokePartial(ctx, pp.pts, ladder.progress);
+      ctx.strokeStyle = '#C2410C';
+      ctx.lineWidth = 7;
+      strokePartial(ctx, pp.pts, ladder.progress);
+    }
+
+    var colGap = n > 1 ? (g.colX[1] - g.colX[0]) : info.w - 60;
+    var maxW = Math.max(30, colGap * 0.98);
+    var namePx = n <= 5 ? 17 : (n <= 6 ? 16 : 14);
+    var outPx = n <= 5 ? 16 : (n <= 6 ? 14 : 12);
+    for (i = 0; i < n; i++){
+      var hi = (i === ladder.highlight);
+      drawLabel(ctx, ladder.names[i], g.colX[i], 24, maxW, namePx, 900, hi ? '#C2410C' : '#2B1E16');
+    }
+    for (i = 0; i < n; i++){
+      var isEnd = (i === endIdx && ladder.progress >= 1);
+      drawLabel(ctx, outcomeLabel(i), g.colX[i], info.h - 32, maxW, outPx, 800, isEnd ? '#C2410C' : '#6B5546');
+    }
+  }
+
+  function showLadderResult(i){
+    var end = solveEnd(ladder.rungs, i);
+    var custom = (ladder.outcomes[end] || '').trim();
+    $('ladderLive').innerHTML = '<b>' + esc(ladder.names[i]) + '</b> 님은 <b>' + esc(outcomeLabel(end)) + '</b>' + (custom ? ' <span class="slot">(' + (end + 1) + '번 칸)</span>' : '');
+  }
+
+  function traceLadder(i){
+    if (ladder.animId) cancelAnimationFrame(ladder.animId);
+    ladder.highlight = i;
+    ladder.progress = 0;
+    $('ladderLive').textContent = ladder.names[i] + ' 님 사다리 타는 중…';
+    var t0 = performance.now();
+    var dur = 700;
+    function step(now){
+      var t = Math.min(1, (now - t0) / dur);
+      ladder.progress = t * t * (3 - 2 * t);
+      drawLadder();
+      if (t < 1){
+        ladder.animId = requestAnimationFrame(step);
+      } else {
+        ladder.animId = 0;
+        ladder.progress = 1;
+        drawLadder();
+        showLadderResult(i);
+      }
+    }
+    ladder.animId = requestAnimationFrame(step);
+  }
+
+  function renderLadderResults(){
+    var box = $('ladderResults');
+    box.innerHTML = '';
+    ladder.names.forEach(function(name, i){
+      var end = solveEnd(ladder.rungs, i);
+      var custom = (ladder.outcomes[end] || '').trim();
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'res-item';
+      b.innerHTML = '<span><b>' + esc(name) + '</b> → ' + esc(outcomeLabel(end)) + (custom ? ' <span class="slot">(' + (end + 1) + '번 칸)</span>' : '') + '</span><span class="slot">경로 보기 ›</span>';
+      b.addEventListener('click', function(){ traceLadder(i); });
+      box.appendChild(b);
+    });
+    box.hidden = false;
+  }
+
+  function newLadder(shuffleOut){
+    if (shuffleOut && ladder.outcomes.some(function(s){ return !!s; })){
+      ladder.outcomes = shuffle(ladder.outcomes);
+      ladder.outcomes.forEach(function(s, i){ /* keep array aligned */ });
+    }
+    var n = ladder.names.length;
+    ladder.rows = Math.max(5, n + 2);
+    ladder.rungs = generateRungs(n, ladder.rows);
+    if (ladder.animId) cancelAnimationFrame(ladder.animId);
+    ladder.animId = 0;
+    ladder.highlight = -1;
+    ladder.progress = 1;
+    renderLadderChips();
+    $('ladderLive').innerHTML = '이름을 누르면 사다리를 타고 내려가요!';
+    if (ladder.resultsOpen) renderLadderResults();
+    layoutLadder();
+  }
+
+  function applyLadderNames(){
+    var msg = $('ladderMsg');
+    var names = $('ladderNames').value.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    if (names.length < 2){
+      msg.textContent = '이름을 2명 이상 적어 주세요. (쉼표나 줄바꿈으로 구분)';
+      msg.classList.add('warn');
+      return;
+    }
+    var warn = '';
+    if (names.length > 8){
+      names = names.slice(0, 8);
+      warn = '한 판에는 8명까지예요. 앞의 8명으로 만들었어요.';
+    }
+    var outs = $('ladderOutcomes').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    var outcomes = [];
+    for (var i = 0; i < names.length; i++) outcomes.push(outs[i] || '');
+    ladder.names = names;
+    ladder.outcomes = outcomes;
+    msg.textContent = warn;
+    msg.classList.toggle('warn', !!warn);
+    newLadder(true);
+  }
+
+  function fillOutcomesTextarea(arr){
+    $('ladderOutcomes').value = arr.map(function(s){ return s; }).join('\n');
+  }
+
+  function applyLadderPreset(key){
+    ladder.preset = key;
+    Array.prototype.slice.call(document.querySelectorAll('#ladderPresets .chip')).forEach(function(c){
+      c.classList.toggle('on', c.getAttribute('data-preset') === key);
+    });
+    var msg = $('ladderMsg');
+    if (key === 'manual'){
+      $('ladderOutcomes').value = '';
+      msg.textContent = '이름과 결과 칸을 직접 적어 보세요.';
+      msg.classList.remove('warn');
+      $('ladderNames').focus();
+      var names = $('ladderNames').value.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var nn = Math.min(8, Math.max(2, names.length));
+      ladder.outcomes = [];
+      for (var i = 0; i < nn; i++) ladder.outcomes.push('');
+      if (names.length >= 2) newLadder(false);
+      return;
+    }
+    var names2 = $('ladderNames').value.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 8);
+    if (names2.length < 2){
+      msg.textContent = '먼저 참가자 이름을 2명 이상 적어 주세요.';
+      msg.classList.add('warn');
+      return;
+    }
+    ladder.names = names2;
+    var n = names2.length;
+    var outs = [];
+    for (var k = 0; k < n; k++){
+      if (key === 'coffee') outs.push(k === 0 ? '커피 쏘기 ☕' : '통과 🎉');
+      else if (key === 'dish') outs.push(k === 0 ? '설거지 당번 🧽' : '통과 🎉');
+      else outs.push((k + 1) + '번째');
+    }
+    fillOutcomesTextarea(outs);
+    ladder.outcomes = outs;
+    msg.textContent = '';
+    msg.classList.remove('warn');
+    newLadder(true);
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('#ladderPresets .chip')).forEach(function(c){
+    c.addEventListener('click', function(){ applyLadderPreset(c.getAttribute('data-preset')); });
+  });
+  $('ladderBuild').addEventListener('click', applyLadderNames);
+  $('ladderShuffle').addEventListener('click', function(){
+    newLadder(true);
+  });
+  $('ladderShowAll').addEventListener('click', function(){
+    ladder.resultsOpen = !ladder.resultsOpen;
+    if (ladder.resultsOpen){
+      renderLadderResults();
+      this.textContent = '결과 접기';
+    } else {
+      $('ladderResults').hidden = true;
+      this.textContent = '전체 결과 보기';
+    }
+  });
+
+  /* ================= 2. 돌림판 ================= */
+  var wheel = {
+    items: ['아메리카노 ☕','바나나우유 🥛','과자 간식 🍪','한 번 더!','통과 🎉','설거지 패스'],
+    rotation: 0, spinning: false, animId: 0, geom: null
+  };
+
+  function layoutWheel(){
+    var cv = $('wheelCanvas');
+    if (!cv || cv.offsetParent === null) return;
+    var rect = cv.getBoundingClientRect();
+    var cssW = Math.max(240, Math.round(rect.width || 320));
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssW * dpr);
+    wheel.geom = { w: cssW, h: cssW, dpr: dpr };
+    drawWheel();
+  }
+
+  function drawWheel(){
+    var cv = $('wheelCanvas');
+    var info = wheel.geom;
+    if (!cv || !info) return;
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(info.dpr, 0, 0, info.dpr, 0, 0);
+    ctx.clearRect(0, 0, info.w, info.h);
+    var w = info.w, h = info.h, cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) / 2 - 22;
+    var items = wheel.items;
+    var n = items.length;
+    if (n < 1) return;
+    var seg = Math.PI * 2 / n;
+    var cols = ['#FFD95A', '#FFF0C2'];
+    var i;
+    for (i = 0; i < n; i++){
+      var a0 = -Math.PI / 2 + wheel.rotation + i * seg;
+      var a1 = a0 + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = cols[i % 2];
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = '#2B1E16';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    var fontSize = n <= 5 ? 17 : (n <= 6 ? 16 : (n <= 8 ? 14 : (n <= 10 ? 13 : 11)));
+    for (i = 0; i < n; i++){
+      var mid = -Math.PI / 2 + wheel.rotation + (i + 0.5) * seg;
+      var tx = cx + Math.cos(mid) * R * 0.62;
+      var ty = cy + Math.sin(mid) * R * 0.62;
+      drawLabel(ctx, items[i], tx, ty, R * 0.68, fontSize, 900, '#2B1E16');
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.13, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFF9F0';
+    ctx.fill();
+    ctx.strokeStyle = '#2B1E16';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - R + 16);
+    ctx.lineTo(cx - 15, cy - R - 16);
+    ctx.lineTo(cx + 15, cy - R - 16);
+    ctx.closePath();
+    ctx.fillStyle = '#C2410C';
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function wheelIndexAtPointer(){
+    var n = wheel.items.length;
+    var seg = Math.PI * 2 / n;
+    var rel = ((-wheel.rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(rel / seg) % n;
+  }
+
+  function confetti(container){
+    var emojis = ['🎉','✨','🥳','🎊','⭐','💛'];
+    for (var i = 0; i < 18; i++){
+      var s = document.createElement('span');
+      s.className = 'confetti';
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (6 + Math.random() * 86) + '%';
+      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      s.style.setProperty('--dur', (0.9 + Math.random() * 0.7) + 's');
+      s.style.animationDelay = (Math.random() * 0.15) + 's';
+      container.appendChild(s);
+      (function(el){
+        setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 2300);
+      })(s);
+    }
+  }
+
+  function spinWheel(){
+    if (wheel.spinning) return;
+    var items = wheel.items;
+    var n = items.length;
+    if (n < 2) return;
+    wheel.spinning = true;
+    $('wheelSpin').disabled = true;
+    var resEl = $('wheelResult');
+    resEl.classList.remove('win');
+    resEl.textContent = '돌아가는 중…';
+    var seg = Math.PI * 2 / n;
+    var idx = randInt(n);
+    var jitter = (Math.random() - 0.5) * seg * 0.6;
+    var current = wheel.rotation;
+    var base = ((current % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    var targetMod = ((-(idx + 0.5) * seg + jitter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    var delta = targetMod - base;
+    if (delta < 0) delta += Math.PI * 2;
+    var total = Math.PI * 2 * 5 + delta;
+    var startRot = current;
+    var dur = 3000;
+    var t0 = performance.now();
+    function step(now){
+      var t = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      wheel.rotation = startRot + total * e;
+      drawWheel();
+      if (t < 1){
+        wheel.animId = requestAnimationFrame(step);
+      } else {
+        wheel.animId = 0;
+        wheel.rotation = startRot + total;
+        drawWheel();
+        wheel.spinning = false;
+        $('wheelSpin').disabled = false;
+        var landed = wheelIndexAtPointer();
+        resEl.innerHTML = '🎉 <b>' + esc(items[landed]) + '</b>';
+        resEl.classList.add('win');
+        confetti($('wheelWrap'));
+      }
+    }
+    wheel.animId = requestAnimationFrame(step);
+  }
+
+  var wheelTimer = 0;
+  function applyWheelItems(){
+    var raw = $('wheelItems').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    var hint = $('wheelHint');
+    if (raw.length < 2){
+      hint.textContent = '항목을 2개 이상(한 줄에 하나) 적어 주세요.';
+      hint.classList.add('warn');
+      return;
+    }
+    var warn = '';
+    if (raw.length > 12){ raw = raw.slice(0, 12); warn = '돌림판은 12칸까지예요. 앞의 12개만 넣었어요.'; }
+    wheel.items = raw;
+    hint.textContent = warn || ('지금 ' + raw.length + '칸 · 줄을 고치면 바로 바뀌어요.');
+    hint.classList.toggle('warn', !!warn);
+    if (!wheel.spinning){
+      wheel.rotation = 0;
+      var resEl = $('wheelResult');
+      resEl.classList.remove('win');
+      resEl.textContent = '돌리기! 를 눌러 보세요';
+    }
+    layoutWheel();
+  }
+  $('wheelItems').addEventListener('input', function(){
+    if (wheelTimer) clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(applyWheelItems, 300);
+  });
+  $('wheelSpin').addEventListener('click', spinWheel);
+
+  /* ================= 3. 당첨 뽑기 ================= */
+  var raffle = { total: 6, wins: 2, winSet: {}, flipped: [] };
+
+  function rebuildRaffle(){
+    raffle.wins = Math.max(1, Math.min(raffle.wins, raffle.total - 1));
+    var picked = shuffle(rangeArr(raffle.total)).slice(0, raffle.wins);
+    raffle.winSet = {};
+    picked.forEach(function(i){ raffle.winSet[i] = true; });
+    raffle.flipped = [];
+    for (var i = 0; i < raffle.total; i++) raffle.flipped.push(false);
+    renderRaffle();
+  }
+
+  function updateRaffleStatus(){
+    var opened = 0, found = 0;
+    for (var i = 0; i < raffle.total; i++){
+      if (raffle.flipped[i]){ opened++; if (raffle.winSet[i]) found++; }
+    }
+    var msg;
+    if (opened === 0) msg = '카드를 눌러 뒤집어 보세요! (당첨 ' + raffle.wins + '명 / ' + raffle.total + '명)';
+    else if (opened === raffle.total) msg = '다 열었어요! 당첨 ' + found + '명 🎉';
+    else msg = opened + '장 열었어요 · 찾은 당첨 ' + found + '명 / ' + raffle.wins + '명';
+    $('raffleStatus').textContent = msg;
+    $('raffleOpenAll').disabled = (opened === raffle.total);
+    $('raffleTotalMinus').disabled = (raffle.total <= 2);
+    $('raffleTotalPlus').disabled = (raffle.total >= 20);
+    $('raffleWinsMinus').disabled = (raffle.wins <= 1);
+    $('raffleWinsPlus').disabled = (raffle.wins >= raffle.total - 1);
+  }
+
+  function flipRaffle(i, b){
+    if (raffle.flipped[i]) return;
+    raffle.flipped[i] = true;
+    b.classList.add('flipped');
+    b.disabled = true;
+    updateRaffleStatus();
+  }
+
+  function renderRaffle(){
+    $('raffleTotal').textContent = raffle.total + '명';
+    $('raffleWins').textContent = raffle.wins + '명';
+    var grid = $('raffleGrid');
+    grid.innerHTML = '';
+    for (var i = 0; i < raffle.total; i++){
+      (function(idx){
+        var win = !!raffle.winSet[idx];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'draw-card';
+        b.setAttribute('data-idx', String(idx));
+        b.setAttribute('aria-label', (idx + 1) + '번 카드 뒤집기');
+        b.innerHTML = '<span class="draw-inner">' +
+          '<span class="draw-face draw-front"><span class="front-emoji">🎁</span><span class="front-num">' + (idx + 1) + '<small>번</small></span></span>' +
+          '<span class="draw-face draw-back ' + (win ? 'win' : 'pass') + '">' +
+            (win ? '<span class="back-big">🎉</span><span class="back-txt">당첨!</span>' : '<span class="back-big">👏</span><span class="back-txt">통과</span>') +
+          '</span></span>';
+        b.addEventListener('click', function(){ flipRaffle(idx, b); });
+        grid.appendChild(b);
+      })(i);
+    }
+    updateRaffleStatus();
+  }
+
+  $('raffleTotalMinus').addEventListener('click', function(){
+    if (raffle.total > 2){ raffle.total -= 1; rebuildRaffle(); }
+  });
+  $('raffleTotalPlus').addEventListener('click', function(){
+    if (raffle.total < 20){ raffle.total += 1; rebuildRaffle(); }
+  });
+  $('raffleWinsMinus').addEventListener('click', function(){
+    if (raffle.wins > 1){ raffle.wins -= 1; rebuildRaffle(); }
+  });
+  $('raffleWinsPlus').addEventListener('click', function(){
+    if (raffle.wins < raffle.total - 1){ raffle.wins += 1; rebuildRaffle(); }
+  });
+  $('raffleOpenAll').addEventListener('click', function(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#raffleGrid .draw-card'));
+    var delay = 0;
+    cards.forEach(function(b, i){
+      if (raffle.flipped[i]) return;
+      setTimeout(function(){ flipRaffle(i, b); }, delay);
+      delay += 110;
+    });
+  });
+  $('raffleShuffle').addEventListener('click', rebuildRaffle);
+
+  /* ================= 4. 초성·삼행시 ================= */
+  var acrostic = [
+    { jamo: 'ㅅ ㄱ ㅇ ㄷ', answer: '성경일독', hint: '만나부 새해 1년 도전!' },
+    { jamo: 'ㅎ ㄴ ㄴ ㅇ ㅂ ㅇ ㄴ ㅅ ㄷ', answer: '하나님이 보이는 식당', hint: '2027 만나부 비전!' },
+    { jamo: 'ㅁ ㄴ ㅂ', answer: '만나부', hint: '우리 교회 식당 봉사 부서!' },
+    { jamo: 'ㄱ ㅅ ㅎ', answer: '감사해', hint: '서로에게 자주 건네는 인사!' },
+    { jamo: 'ㅇ ㅂ', answer: '예배', hint: '일도 ○○다!' },
+    { jamo: 'ㅊ ㅂ', answer: '축복', hint: '주님 안에서 전하는 복!' }
+  ];
+  var acrIdx = 0, acrHintOn = false, acrAnswerOn = false;
+
+  function renderAcrostic(){
+    var q = acrostic[acrIdx];
+    $('acrProgress').textContent = (acrIdx + 1) + ' / ' + acrostic.length;
+    $('acrJamo').textContent = q.jamo;
+    var hintEl = $('acrHint');
+    hintEl.hidden = !acrHintOn;
+    hintEl.textContent = '힌트: ' + q.hint;
+    var ansEl = $('acrAnswer');
+    ansEl.hidden = !acrAnswerOn;
+    ansEl.textContent = acrAnswerOn ? q.answer : '';
+    $('acrHintBtn').textContent = acrHintOn ? '힌트 숨기기' : '힌트 보기';
+    $('acrAnswerBtn').disabled = acrAnswerOn;
+    $('acrAnswerBtn').textContent = acrAnswerOn ? '정답 확인됨 ✓' : '정답 보기';
+  }
+  $('acrHintBtn').addEventListener('click', function(){
+    acrHintOn = !acrHintOn;
+    renderAcrostic();
+  });
+  $('acrAnswerBtn').addEventListener('click', function(){
+    acrAnswerOn = true;
+    acrHintOn = true;
+    renderAcrostic();
+  });
+  $('acrNextBtn').addEventListener('click', function(){
+    acrIdx = (acrIdx + 1) % acrostic.length;
+    acrHintOn = false;
+    acrAnswerOn = false;
+    renderAcrostic();
+  });
+
+  var poemThemes = {
+    '만나부': { syllables: ['만','나','부'], example: ['만나면 반가운 우리 만나부!', '나누는 사랑이 넘치는 식당!', '부르면 언제나 활짝 웃어요!'] },
+    '감사해': { syllables: ['감','사','해'], example: ['감사한 마음이 모이면', '사랑도 두 배로 커져요!', '해처럼 환하게 웃어요!'] },
+    '하나님': { syllables: ['하','나','님'], example: ['하늘 높이 계신 우리 하나님', '나를 늘 지켜 주시는 사랑', '님과 함께라면 어디든 좋아요'] }
+  };
+  var poemKey = '만나부';
+  var poemDrafts = { '만나부': ['','',''], '감사해': ['','',''], '하나님': ['','',''] };
+  var poemShow = false;
+
+  function renderPoem(){
+    var th = poemThemes[poemKey];
+    Array.prototype.slice.call(document.querySelectorAll('#poemChips .chip')).forEach(function(c){
+      c.classList.toggle('on', c.getAttribute('data-theme') === poemKey);
+    });
+    var box = $('poemRows');
+    box.innerHTML = '';
+    th.syllables.forEach(function(syl, i){
+      var row = document.createElement('div');
+      row.className = 'poem-row';
+      var lab = document.createElement('label');
+      lab.className = 'poem-syl';
+      lab.textContent = syl;
+      lab.setAttribute('for', 'poemInput' + i);
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = 'poemInput' + i;
+      inp.maxLength = 40;
+      inp.placeholder = '‘' + syl + '’으로 시작하는 한 줄';
+      inp.value = poemDrafts[poemKey][i] || '';
+      inp.addEventListener('input', function(){ poemDrafts[poemKey][i] = inp.value; });
+      row.appendChild(lab);
+      row.appendChild(inp);
+      box.appendChild(row);
+    });
+    var ex = $('poemExample');
+    ex.hidden = !poemShow;
+    ex.innerHTML = th.example.map(function(line, i){
+      return '<div><b>' + esc(th.syllables[i]) + ' :</b> ' + esc(line) + '</div>';
+    }).join('');
+    $('poemExampleBtn').textContent = poemShow ? '예시 숨기기' : '예시 보기';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('#poemChips .chip')).forEach(function(c){
+    c.addEventListener('click', function(){
+      poemKey = c.getAttribute('data-theme');
+      renderPoem();
+    });
+  });
+  $('poemExampleBtn').addEventListener('click', function(){
+    poemShow = !poemShow;
+    renderPoem();
+  });
+
+  /* ================= 5. 퀴즈 ================= */
+  var quizData = [
+    { q: '2027 만나부의 비전은?', opts: ['하나님이 보이는 식당','만나부 성경일독','사랑의 바자회','새벽 기도회'], a: 0, ex: '2027 만나부의 비전은 ‘하나님이 보이는 식당’이에요!' },
+    { q: '만나부 성경일독은 하루 몇 장?', opts: ['2장','4장','5장','10장'], a: 1, ex: '매일 4장! 말씀을 매일매일 읽는 습관이에요.' },
+    { q: '카톡 사다리타기 최대 참여 인원은?', opts: ['20명','50명','100명','200명'], a: 3, ex: '카톡 사다리타기는 200명까지 함께할 수 있어요!' },
+    { q: '41명 단톡방에서 어르신들도 공평하게 즐기는 선물게임 방식은?', opts: ['랜덤 선물게임','손글씨 댓글 순서','가위바위보','1등만 받기'], a: 0, ex: '랜덤 선물게임은 누가 언제 눌러도 공평하게 뽑혀요!' },
+    { q: '만나부 모임에서 가장 잘 어울리는 인사는?', opts: ['축복합니다·감사합니다','한숨 쉬어요','어디 가세요?','다음에 봐요'], a: 0, ex: '축복합니다·감사합니다! 서로에게 자주 건네는 인사예요.' }
+  ];
+  var quizIdx = 0, quizScore = 0, quizAnswered = false, quizDone = false;
+
+  function renderQuiz(){
+    var body = $('quizBody');
+    var total = quizData.length;
+    if (quizDone){
+      var msg = quizScore === total ? '완벽해요! 만나부 박사님 🏆' : (quizScore >= 3 ? '아주 잘했어요! 👏' : '한 번 더 풀면 더 잘할 수 있어요! 💪');
+      body.innerHTML = '<div class="q-score">' + total + '문제 중 ' + quizScore + '문제 맞혔어요!</div>' +
+        '<p class="q-msg">' + msg + '</p>' +
+        '<button type="button" class="btn btn-primary btn-block" id="quizRetry">다시 풀기</button>';
+      $('quizRetry').addEventListener('click', function(){
+        quizIdx = 0; quizScore = 0; quizAnswered = false; quizDone = false;
+        renderQuiz();
+      });
+      return;
+    }
+    var q = quizData[quizIdx];
+    var html = '<div class="q-head"><span id="quizNum">문제 ' + (quizIdx + 1) + ' / ' + total + '</span><span id="quizScoreNow">맞힌 개수 ' + quizScore + '</span></div>' +
+      '<div class="q-text">' + esc(q.q) + '</div>' +
+      '<div class="q-opts" id="quizOpts">';
+    q.opts.forEach(function(o, i){
+      html += '<button type="button" class="q-opt" data-i="' + i + '">' + esc(o) + '</button>';
+    });
+    html += '</div>' +
+      '<div class="q-feedback" id="quizFeedback" hidden></div>' +
+      '<button type="button" class="btn btn-primary btn-block" id="quizNext" hidden></button>';
+    body.innerHTML = html;
+    var btns = Array.prototype.slice.call(body.querySelectorAll('.q-opt'));
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        answerQuiz(parseInt(b.getAttribute('data-i'), 10), btns);
+      });
+    });
+    $('quizNext').addEventListener('click', function(){
+      if (quizIdx === total - 1){
+        quizDone = true;
+        renderQuiz();
+      } else {
+        quizIdx += 1;
+        quizAnswered = false;
+        renderQuiz();
+      }
+    });
+  }
+
+  function answerQuiz(pick, btns){
+    if (quizAnswered) return;
+    quizAnswered = true;
+    var q = quizData[quizIdx];
+    btns.forEach(function(b, i){
+      b.disabled = true;
+      if (i === q.a) b.classList.add('correct');
+      if (i === pick && pick !== q.a) b.classList.add('wrong');
+    });
+    var ok = (pick === q.a);
+    if (ok) quizScore += 1;
+    var fb = $('quizFeedback');
+    fb.hidden = false;
+    fb.className = 'q-feedback ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = (ok ? '⭕ 정답이에요!' : '❌ 아쉬워요! 정답은 <b>' + esc(q.opts[q.a]) + '</b>') + '<br>' + esc(q.ex);
+    var next = $('quizNext');
+    next.hidden = false;
+    next.textContent = (quizIdx === quizData.length - 1) ? '결과 보기' : '다음 문제';
+    $('quizScoreNow').textContent = '맞힌 개수 ' + quizScore + ' / ' + (quizIdx + 1);
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function init(){
+    applyLadderNames();
+    rebuildRaffle();
+    renderAcrostic();
+    renderPoem();
+    renderQuiz();
+    var res = $('wheelResult'); res.classList.remove('win'); res.textContent = '돌리기! 를 눌러 보세요';
+  }
+
+  window.addEventListener('resize', function(){
+    if ($('panel-ladder').classList.contains('active')) layoutLadder();
+    if ($('panel-wheel').classList.contains('active')) layoutWheel();
+  });
+  window.addEventListener('load', function(){
+    if ($('panel-ladder').classList.contains('active')) layoutLadder();
+    if ($('panel-wheel').classList.contains('active')) layoutWheel();
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
